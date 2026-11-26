@@ -71,16 +71,11 @@ export function getFruit(id: string): FruitData | undefined {
 
 export const CATALOG_SIZE = CATALOG.length;
 
-const FLIP: Record<Exclude<Season, 'year-round'>, Season> = {
-  spring: 'autumn',
-  summer: 'winter',
-  autumn: 'spring',
-  winter: 'summer',
-};
-
-/** Peak seasons for the user's hemisphere (catalog stores northern seasons). */
-export function seasonsFor(fruit: FruitData, hemisphere: Hemisphere): Season[] {
-  if (hemisphere === 'north') return fruit.seasons;
-  return fruit.seasons.map((s) => (s === 'year-round' ? s : FLIP[s]));
+/**
+ * Peak seasons by name. A summer fruit is a summer fruit everywhere; only the months differ
+ * by hemisphere (the engine maps today's date to a season per hemisphere).
+ */
+export function seasonsFor(fruit: FruitData, _hemisphere: Hemisphere): Season[] {
+  return fruit.seasons;
 }
 

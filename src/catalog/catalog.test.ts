@@ -67,9 +67,9 @@ describe('search', () => {
 });
 
 describe('seasons', () => {
-  it('flips seasons for the southern hemisphere', () => {
+  it('keeps season names in both hemispheres (only the months differ)', () => {
     const f = { ...FRUITS[0]!, seasons: ['summer', 'autumn'] as const } as (typeof FRUITS)[number];
-    expect(seasonsFor(f, 'south')).toEqual(['winter', 'spring']);
-    expect(seasonsFor({ ...f, seasons: ['year-round'] }, 'south')).toEqual(['year-round']);
+    expect(seasonsFor(f, 'south')).toEqual(['summer', 'autumn']);
+    expect(seasonsFor(f, 'north')).toEqual(['summer', 'autumn']);
   });
 });
