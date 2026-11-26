@@ -29,6 +29,7 @@ const backupSchema = z.object({
       nickname: z.string(),
       avatar: z.string(),
       hemisphere: z.enum(['north', 'south']),
+      country: z.string().length(2).optional(),
       createdAt: z.string(),
       onboardedAt: z.string(),
       avoid: z.array(z.string()).optional(),

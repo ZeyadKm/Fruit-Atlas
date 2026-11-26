@@ -47,6 +47,8 @@ export interface Profile {
   nickname: string;
   avatar: string;
   hemisphere: Hemisphere;
+  /** ISO 3166 country code the person says they're from (optional). */
+  country?: string;
   createdAt: string;
   onboardedAt: string;
   /** Fruits hidden from suggestions and completion totals (allergies, dislikes). */

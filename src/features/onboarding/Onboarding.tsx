@@ -7,6 +7,8 @@ import { searchFruits } from '../../catalog/search';
 import type { Hemisphere } from '../../db/db';
 import { saveProfile, setBackfill } from '../../db/logs';
 import { haptic } from '../../lib/haptics';
+import { guessCountry, type Country } from '../../lib/countries';
+import { CountryPicker } from '../../ui/CountryPicker';
 import { toast } from '../../ui/toast';
 import { updateSettings } from '../../state/hooks';
 
@@ -23,7 +25,7 @@ export function guessHemisphere(): Hemisphere {
   }
 }
 
-const STEPS = ['welcome', 'you', 'hemisphere', 'backfill', 'done'] as const;
+const STEPS = ['welcome', 'you', 'country', 'backfill', 'done'] as const;
 type Step = (typeof STEPS)[number];
 
 export function Onboarding() {
@@ -31,7 +33,9 @@ export function Onboarding() {
   const [step, setStep] = useState<Step>('welcome');
   const [nickname, setNickname] = useState('');
   const [avatar, setAvatar] = useState(AVATARS[0]!);
-  const [hemisphere, setHemisphere] = useState<Hemisphere>(guessHemisphere);
+  const guessed = useMemo(() => guessCountry(), []);
+  const [country, setCountry] = useState<string | null>(guessed?.code ?? null);
+  const [hemisphere, setHemisphere] = useState<Hemisphere>(() => guessed?.hemisphere ?? guessHemisphere());
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
 
@@ -41,7 +45,7 @@ export function Onboarding() {
   async function finish() {
     if (saving) return;
     setSaving(true);
-    await saveProfile({ nickname: nickname.trim() || 'Fruit Friend', avatar, hemisphere });
+    await saveProfile({ nickname: nickname.trim() || 'Fruit Friend', avatar, hemisphere, ...(country ? { country } : {}) });
     await setBackfill([...picked]);
     let persisted: boolean | null = null;
     try {
@@ -83,7 +87,19 @@ export function Onboarding() {
           {step === 'you' && (
             <You nickname={nickname} setNickname={setNickname} avatar={avatar} setAvatar={setAvatar} onNext={next} />
           )}
-          {step === 'hemisphere' && <HemisphereStep value={hemisphere} onChange={setHemisphere} onNext={next} />}
+          {step === 'country' && (
+            <CountryStep
+              country={country}
+              hemisphere={hemisphere}
+              suggestion={guessed}
+              onCountry={(c) => {
+                setCountry(c.code || null);
+                if (c.code) setHemisphere(c.hemisphere);
+              }}
+              onHemisphere={setHemisphere}
+              onNext={next}
+            />
+          )}
           {step === 'backfill' && <Backfill picked={picked} setPicked={setPicked} onNext={next} />}
           {step === 'done' && <Done count={picked.size} picked={picked} onFinish={finish} saving={saving} />}
         </m.div>
@@ -227,32 +243,29 @@ function You({
   );
 }
 
-function HemisphereStep({ value, onChange, onNext }: { value: Hemisphere; onChange: (h: Hemisphere) => void; onNext: () => void }) {
-  const options: { v: Hemisphere; title: string; body: string }[] = [
-    { v: 'north', title: 'Northern hemisphere', body: 'Europe, North America, most of Asia' },
-    { v: 'south', title: 'Southern hemisphere', body: 'Australia, New Zealand, South America, southern Africa' },
-  ];
+function CountryStep({
+  country,
+  hemisphere,
+  suggestion,
+  onCountry,
+  onHemisphere,
+  onNext,
+}: {
+  country: string | null;
+  hemisphere: Hemisphere;
+  suggestion?: Country;
+  onCountry: (c: Country) => void;
+  onHemisphere: (h: Hemisphere) => void;
+  onNext: () => void;
+}) {
   return (
     <>
-      <h1 className="mt-6 font-display text-3xl font-semibold">Where do you live?</h1>
-      <p className="mt-2 text-ink-2">So we know which fruits are in season for you. We guessed from your time zone.</p>
-      <div className="mt-6 flex flex-col gap-3" role="radiogroup" aria-label="Hemisphere">
-        {options.map((o) => (
-          <button
-            key={o.v}
-            type="button"
-            role="radio"
-            aria-checked={value === o.v}
-            onClick={() => onChange(o.v)}
-            className={`flex min-h-20 flex-col items-start justify-center rounded-2xl border-2 px-4 text-left ${
-              value === o.v ? 'border-primary bg-primary-soft' : 'border-line bg-surface'
-            }`}
-          >
-            <span className="font-display text-lg font-semibold">{o.title}</span>
-            <span className="text-sm text-ink-2">{o.body}</span>
-          </button>
-        ))}
+      <h1 className="mt-6 font-display text-3xl font-semibold">Where are you from?</h1>
+      <p className="mt-2 text-ink-2">We use it to show what’s in season near you and to suggest fruits from your part of the world.</p>
+      <div className="mt-5">
+        <CountryPicker country={country} hemisphere={hemisphere} onCountry={onCountry} onHemisphere={onHemisphere} suggestion={suggestion} listClassName="max-h-[38dvh]" />
       </div>
+      <div className="h-6" />
       <PrimaryButton onClick={onNext}>Continue</PrimaryButton>
     </>
   );

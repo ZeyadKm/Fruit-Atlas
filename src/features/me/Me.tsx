@@ -14,6 +14,8 @@ import { DataSection } from './DataSection';
 import { db, type Hemisphere, type ThemePref } from '../../db/db';
 import { isIOS, useInstall } from '../../pwa/install';
 import { IS_ARTIFACT } from '../../lib/target';
+import { getCountry } from '../../lib/countries';
+import { CountryPicker } from '../../ui/CountryPicker';
 import { updateSettings, useLogs, useProfile, useSettings } from '../../state/hooks';
 import { AVATARS } from '../onboarding/Onboarding';
 
@@ -25,6 +27,7 @@ export function Me() {
   const [editing, setEditing] = useState(false);
   const [avoidOpen, setAvoidOpen] = useState(false);
   const [recapsOpen, setRecapsOpen] = useState(false);
+  const [countryOpen, setCountryOpen] = useState(false);
   const game = useGame();
   if (!profile || !logs || !game) return null;
   const { state, input } = game;
@@ -60,6 +63,11 @@ export function Me() {
         ) : (
           <Row label="Name and buddy" value={profile.nickname} onClick={() => setEditing(true)} />
         )}
+        <Row
+          label="Where you’re from"
+          value={getCountry(profile.country) ? `${getCountry(profile.country)!.flag} ${getCountry(profile.country)!.name}` : 'Not set'}
+          onClick={() => setCountryOpen(true)}
+        />
         <Segmented<Hemisphere>
           label="Hemisphere"
           value={profile.hemisphere}
@@ -162,6 +170,19 @@ export function Me() {
         </p>
         <DataSection />
       </Section>
+
+      <Sheet open={countryOpen} onClose={() => setCountryOpen(false)} label="Where you’re from">
+        <div className="px-4 pt-3 pb-4">
+          <h2 className="mb-3 font-display text-xl font-semibold">Where are you from?</h2>
+          <CountryPicker
+            country={profile.country ?? null}
+            hemisphere={profile.hemisphere}
+            onCountry={(c) => void db.profile.update('me', c.code ? { country: c.code, hemisphere: c.hemisphere } : { country: undefined })}
+            onHemisphere={(h) => void db.profile.update('me', { hemisphere: h })}
+            listClassName="max-h-[50dvh]"
+          />
+        </div>
+      </Sheet>
 
       <Sheet open={recapsOpen} onClose={() => setRecapsOpen(false)} label="Weekly recaps">
         <div className="max-h-[80dvh] overflow-y-auto px-4 pt-3 pb-4">

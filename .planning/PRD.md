@@ -57,7 +57,7 @@ Most people know they should eat more fruit, and in more variety, but it rarely 
 
 ## 6. Key user journeys
 
-1. **First run (≤60s):** Welcome → nickname + avatar → hemisphere (pre-filled from locale) → "Which of these have you eaten?" backfill grid (the 40 most common fruits; tap to collect, with a satisfying stamp animation) → Atlas reveals "You've already discovered 14 fruits!" → Today screen with "Log your first fruit today".
+1. **First run (≤60s):** Welcome → nickname + avatar → where you're from (country, pre-filled from the browser language; sets the hemisphere) → "Which of these have you eaten?" backfill grid (the 40 most common fruits; tap to collect, with a satisfying stamp animation) → Atlas reveals "You've already discovered 14 fruits!" → Today screen with "Log your first fruit today".
 2. **Daily log:** Today → tap the "Banana" quick-pick → bottom sheet (servings 1, fresh, today) → **Add** → +10 XP float, XP bar fills, goal ring advances.
 3. **New discovery:** Search "dragon" → Dragon Fruit (silhouette in the results) → Add → full-screen card flip reveal with a rarity glow (Exotic, purple) → "+200 Discovery XP" → if a level is crossed, the level-up follows → badge progress toast ("Globetrotter: Southeast Asia 3/5").
 4. **Chasing completion:** Atlas → filter "Citrus" → 6/14 → tap a silhouette → hint card "Green · Southeast Asia · Winter" → "Add to Try Next".
@@ -192,6 +192,7 @@ The 7 phases (see `ROADMAP.md`) each ship a usable vertical slice. Phase 1 is an
 | Half servings (Q4) | Allowed |
 | Daily goal | Asked on Today the first time (keeps onboarding under 60 s) |
 | Restore | Available on the welcome screen, so a new phone can restore before onboarding |
+| Where you're from | Onboarding asks for your country (flag picker, pre-filled from the browser language). It sets the hemisphere (with a choice for countries near the equator) and adds "From your part of the world" to Try Next |
 | Measurement (Q3) | Still open: no telemetry ships in v1 |
 
 ---

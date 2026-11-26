@@ -85,3 +85,21 @@ describe('tryNext', () => {
     });
   });
 });
+
+import { describe as describe2, expect as expect2, it as it2 } from 'vitest';
+import { CATALOG as CAT } from '../catalog';
+import { deriveGameState as derive2 } from './derive';
+import { tryNext as tryNext2 } from './suggestions';
+
+describe2('tryNext with a home country', () => {
+  it2('adds "From your part of the world" for fruits from the person’s region', () => {
+    const input = { logs: [], profile: { hemisphere: 'north' as const, country: 'IN' }, catalog: CAT, today: '2026-11-26' };
+    const state = derive2(input);
+    const all = tryNext2(state, input, CAT.length);
+    const local = all.filter((s) => s.reasons.includes('From your part of the world'));
+    expect2(local.length).toBeGreaterThan(0);
+    for (const s of local) expect2(CAT.find((f) => f.id === s.fruitId)?.region).toBe('south-asia');
+    const without = tryNext2(derive2({ ...input, profile: { hemisphere: 'north' as const } }), { ...input, profile: { hemisphere: 'north' as const } }, CAT.length);
+    expect2(without.some((s) => s.reasons.includes('From your part of the world'))).toBe(false);
+  });
+});

@@ -13,6 +13,7 @@ export function buildInput(logs: readonly LogEntry[], profile: EngineProfile | n
     logs,
     profile: {
       hemisphere: profile?.hemisphere ?? 'north',
+      ...(profile?.country ? { country: profile.country } : {}),
       avoid: profile?.avoid ?? [],
       goals: profile?.goals ?? [],
       vacations: profile?.vacations ?? [],

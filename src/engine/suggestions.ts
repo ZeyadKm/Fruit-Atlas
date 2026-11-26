@@ -1,3 +1,4 @@
+import { regionOfCountry } from '../lib/countries';
 import { RARITIES, RARITY_LABELS, type FruitData, type Rarity } from '../catalog/types';
 import { isInSeason } from './seasons';
 import type { EngineInput } from './types';
@@ -15,6 +16,7 @@ export const SUGGESTION_SCORES = {
   inSeason: 3,
   achievement: 2,
   rarityStep: 1,
+  localRegion: 1,
 } as const;
 
 /** Mode of the user's discovered rarities (the more common rarity wins ties), or null. */
@@ -60,6 +62,7 @@ export function tryNext(state: GameState, input: EngineInput, max = 5): Suggesti
   const specialist = closestSpecialist(state);
   const commonest = commonestRarity(state, fruitById);
   const stepUp = commonest ? RARITIES[RARITIES.indexOf(commonest) + 1] : undefined;
+  const homeRegion = regionOfCountry(input.profile.country);
 
   const scored: (Suggestion & { popularity: number })[] = [];
   for (const f of input.catalog) {
@@ -81,6 +84,10 @@ export function tryNext(state: GameState, input: EngineInput, max = 5): Suggesti
     if (stepUp && f.rarity === stepUp) {
       score += SUGGESTION_SCORES.rarityStep;
       reasons.push(`${/^[AEIOU]/.test(RARITY_LABELS[stepUp]) ? 'An' : 'A'} ${RARITY_LABELS[stepUp]} find`);
+    }
+    if (homeRegion && f.region === homeRegion) {
+      score += SUGGESTION_SCORES.localRegion;
+      reasons.push('From your part of the world');
     }
     if (reasons.length === 0) reasons.push('Popular and easy to find');
     scored.push({ fruitId: f.id, score, reasons, popularity: f.popularity });

@@ -5,7 +5,7 @@ import type { FruitData } from '../catalog/types';
 export interface EngineInput {
   /** All entries, any order. */
   logs: readonly LogEntry[];
-  profile: Pick<Profile, 'hemisphere' | 'avoid' | 'goals' | 'vacations' | 'tryNext'>;
+  profile: Pick<Profile, 'hemisphere' | 'avoid' | 'goals' | 'vacations' | 'tryNext' | 'country'>;
   /** Pass CATALOG in the app; tests may pass a small fixture. */
   catalog: readonly FruitData[];
   customFruits?: readonly CustomFruit[];
