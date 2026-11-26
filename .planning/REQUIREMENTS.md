@@ -9,33 +9,33 @@ Requirements are sorted into **11 categories** (see `research/FEATURES.md`). Eac
 
 ### Platform & Data Ownership (PLAT) — Epic E1
 
-- [ ] **PLAT-01** (M): User can install the app to their phone's home screen and open it fully offline, including all fruit art
-- [ ] **PLAT-02** (M): User's profile, logs and settings persist on the device across sessions and app updates without creating an account
+- [x] **PLAT-01** (M): User can install the app to their phone's home screen and open it fully offline, including all fruit art
+- [x] **PLAT-02** (M): User's profile, logs and settings persist on the device across sessions and app updates without creating an account
 - [ ] **PLAT-03** (S): User can export all their data to a single JSON file
 - [ ] **PLAT-04** (S): User can import a previously exported file to restore their Atlas on a new device or browser, previewing what will change before confirming
 - [ ] **PLAT-05** (C): User can reset all progress after an explicit two-step confirmation
 
 ### Onboarding & Profile (ONBD) — Epic E2
 
-- [ ] **ONBD-01** (M): User can finish onboarding (nickname, avatar, hemisphere) in under 60 seconds, with every step skippable
-- [ ] **ONBD-02** (M): User can backfill fruits they've eaten before from a visual picker, so their Atlas doesn't start empty
+- [x] **ONBD-01** (M): User can finish onboarding (nickname, avatar, hemisphere) in under 60 seconds, with every step skippable
+- [x] **ONBD-02** (M): User can backfill fruits they've eaten before from a visual picker, so their Atlas doesn't start empty
 - [ ] **ONBD-03** (S): User can maintain an avoid list (allergies or dislikes). Fruits on it are hidden from suggestions and excluded from completion totals
 - [ ] **ONBD-04** (S): User can set and change a daily fruit goal (1–7 servings, default 3)
 
 ### Fruit Catalog Content (DATA) — Epic E3
 
-- [ ] **DATA-01** (M): User can browse a curated catalog of ≥120 fruits. Each has a name, aliases, an original illustration, color family, botanical family, origin region, peak season and taste profile
-- [ ] **DATA-02** (M): User sees a rarity tier on every fruit (Common, Uncommon, Rare, Exotic, Legendary)
+- [x] **DATA-01** (M): User can browse a curated catalog of ≥120 fruits. Each has a name, aliases, an original illustration, color family, botanical family, origin region, peak season and taste profile
+- [x] **DATA-02** (M): User sees a rarity tier on every fruit (Common, Uncommon, Rare, Exotic, Legendary)
 - [ ] **DATA-03** (S): User can read 2–3 fun facts and nutrition highlights (key vitamins and minerals, fiber; never calories) for each fruit
 - [ ] **DATA-04** (C): User can add a custom fruit missing from the catalog. It can be logged and appears in the Atlas flagged as "custom", but doesn't count toward official completion
 
 ### Fruit Logging (LOG) — Epic E4
 
-- [ ] **LOG-01** (M): User can log a fruit in ≤3 taps from the Today screen via quick-picks or fuzzy search (including aliases and typos)
-- [ ] **LOG-02** (M): User sees a quick-pick row of recent and most-logged fruits on the Today screen
-- [ ] **LOG-03** (M): User can set servings (½–5, default 1) and form (fresh, dried, juice, smoothie, cooked; default fresh) while logging
-- [ ] **LOG-04** (S): User can backdate a log to any of the previous 7 days
-- [ ] **LOG-05** (M): User can edit or delete any log entry from their history
+- [x] **LOG-01** (M): User can log a fruit in ≤3 taps from the Today screen via quick-picks or fuzzy search (including aliases and typos)
+- [x] **LOG-02** (M): User sees a quick-pick row of recent and most-logged fruits on the Today screen
+- [x] **LOG-03** (M): User can set servings (½–5, default 1) and form (fresh, dried, juice, smoothie, cooked; default fresh) while logging
+- [x] **LOG-04** (S): User can backdate a log to any of the previous 7 days
+- [x] **LOG-05** (M): User can edit or delete any log entry from their history
 - [ ] **LOG-06** (C): User can add an optional 1–5 star taste rating and a short note to a log
 
 ### Atlas & Discovery (ATLS) — Epic E5
@@ -91,7 +91,7 @@ Requirements are sorted into **11 categories** (see `research/FEATURES.md`). Eac
 
 ### Delight & Accessibility (FEEL) — Epic E10
 
-- [ ] **FEEL-01** (M): User can use light or dark theme (follows the system by default, can be overridden)
+- [x] **FEEL-01** (M): User can use light or dark theme (follows the system by default, can be overridden)
 - [ ] **FEEL-02** (M): User feels consistent motion and haptic feedback on key actions, and can turn on reduced motion and turn off haptics
 - [ ] **FEEL-03** (M): User with assistive tech can complete all core flows. The app meets WCAG 2.2 AA (contrast, labels, 44px targets, color never the only signal)
 - [ ] **FEEL-04** (C): User can turn on optional sound effects (off by default)
@@ -152,18 +152,18 @@ A requirement is **Complete** when:
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PLAT-01 | Phase 1 | Pending |
-| PLAT-02 | Phase 1 | Pending |
-| ONBD-01 | Phase 1 | Pending |
-| ONBD-02 | Phase 1 | Pending |
-| DATA-01 | Phase 1 | Pending |
-| DATA-02 | Phase 1 | Pending |
-| LOG-01 | Phase 1 | Pending |
-| LOG-02 | Phase 1 | Pending |
-| LOG-03 | Phase 1 | Pending |
-| LOG-04 | Phase 1 | Pending |
-| LOG-05 | Phase 1 | Pending |
-| FEEL-01 | Phase 1 | Pending |
+| PLAT-01 | Phase 1 | Complete |
+| PLAT-02 | Phase 1 | Complete |
+| ONBD-01 | Phase 1 | Complete |
+| ONBD-02 | Phase 1 | Complete |
+| DATA-01 | Phase 1 | Complete |
+| DATA-02 | Phase 1 | Complete |
+| LOG-01 | Phase 1 | Complete |
+| LOG-02 | Phase 1 | Complete |
+| LOG-03 | Phase 1 | Complete |
+| LOG-04 | Phase 1 | Complete |
+| LOG-05 | Phase 1 | Complete |
+| FEEL-01 | Phase 1 | Complete |
 | ATLS-01 | Phase 2 | Pending |
 | ATLS-02 | Phase 2 | Pending |
 | ATLS-03 | Phase 2 | Pending |
@@ -217,4 +217,4 @@ A requirement is **Complete** when:
 
 ---
 *Requirements defined: 2026-11-26*
-*Last updated: 2026-11-26 after initial definition*
+*Last updated: 2026-11-26 after Phase 1*

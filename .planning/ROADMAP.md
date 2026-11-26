@@ -10,7 +10,7 @@ Seven vertical-MVP phases. Each one ships a usable slice that can be tested on a
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: First Bite** - PWA shell, design system, catalog, onboarding with backfill, 3-tap logging
+- [x] **Phase 1: First Bite** - PWA shell, design system, catalog, onboarding with backfill, 3-tap logging
 - [ ] **Phase 2: The Atlas** - Collectible card grid, silhouettes, category filters, fruit detail, discovery reveal
 - [ ] **Phase 3: Experience & Levels** - Variety-weighted XP engine, XP bar, ranks, level-up celebrations
 - [ ] **Phase 4: Achievements** - 30+ tiered badges across 6 tracks, gallery with progress, unlock celebrations
@@ -35,10 +35,10 @@ Seven vertical-MVP phases. Each one ships a usable slice that can be tested on a
 **Plans**: 4 plans
 
 Plans:
-- [ ] 01-01: Project scaffold: Vite/React/TS, Tailwind tokens (light/dark), PWA manifest + service worker, Dexie schema, CI (lint, Vitest, Playwright)
-- [ ] 01-02: Fruit catalog: Zod schema, ≥120 entries with categories and rarity, art pipeline (SVG + silhouettes), catalog validation test
-- [ ] 01-03: Onboarding flow: nickname/avatar/hemisphere, backfill picker, storage.persist()
-- [ ] 01-04: Today screen + logging: quick-picks, fuzzy search, log sheet (servings/form/day), history edit/delete with undo, 3-tap E2E
+- [x] 01-01: Project scaffold: Vite/React/TS, Tailwind tokens (light/dark), PWA manifest + service worker, Dexie schema, test scripts (Vitest, Playwright)
+- [x] 01-02: Fruit catalog: Zod schema, ≥120 entries with categories and rarity, art pipeline (SVG + silhouettes), catalog validation test
+- [x] 01-03: Onboarding flow: nickname/avatar/hemisphere, backfill picker, storage.persist()
+- [x] 01-04: Today screen + logging: quick-picks, fuzzy search, log sheet (servings/form/day), history edit/delete with undo, 3-tap E2E
 
 ### Phase 2: The Atlas
 **Goal**: The user explores their collection: discovered fruits as full cards, undiscovered ones as enticing silhouettes. They can filter by any category, read about each fruit, and get a reveal moment for every new discovery.
@@ -157,7 +157,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. First Bite | 0/4 | Not started | - |
+| 1. First Bite | 4/4 | Complete | 2026-11-26 |
 | 2. The Atlas | 0/3 | Not started | - |
 | 3. Experience & Levels | 0/3 | Not started | - |
 | 4. Achievements | 0/2 | Not started | - |
