@@ -6,12 +6,27 @@ import { deriveGameState } from '../../engine';
 import { buildInput } from '../../state/game';
 import { Sheet } from '../../ui/Sheet';
 import { toast } from '../../ui/toast';
+import { artifactDownloads } from '../../lib/target';
+import { useNavigate } from 'react-router';
 
 async function exportData() {
   const { backupFileName, createBackup } = await backupModule();
   const backup = await createBackup();
   const name = backupFileName();
-  const blob = new Blob([JSON.stringify(backup, null, 1)], { type: 'application/json' });
+  const json = JSON.stringify(backup, null, 1);
+  // Inside a claude.ai Artifact, files are handed over through the viewer's downloads capability.
+  const downloads = await artifactDownloads();
+  if (downloads) {
+    try {
+      await downloads.save({ filename: name, data: json });
+      toast({ title: 'Backup saved', body: name });
+    } catch (e) {
+      const code = (e as { code?: string }).code;
+      if (code !== 'declined') toast({ title: 'Couldn’t save the backup', body: 'Saving files isn’t available here. Try opening the app in a browser on a computer.', duration: 6000 });
+    }
+    return;
+  }
+  const blob = new Blob([json], { type: 'application/json' });
   const file = new File([blob], name, { type: 'application/json' });
   try {
     if (navigator.canShare?.({ files: [file] })) {
@@ -120,6 +135,7 @@ export function DataSection() {
 }
 
 function ResetConfirm({ onCancel }: { onCancel: () => void }) {
+  const navigate = useNavigate();
   const [typed, setTyped] = useState('');
   const ready = typed.trim().toUpperCase() === 'RESET';
   return (
@@ -139,7 +155,8 @@ function ResetConfirm({ onCancel }: { onCancel: () => void }) {
         onClick={async () => {
           const { resetAll } = await backupModule();
           await resetAll();
-          location.assign('/onboarding');
+          onCancel();
+          navigate('/onboarding', { replace: true });
         }}
         className="mt-3 min-h-14 w-full rounded-2xl bg-[#b3261e] font-display text-lg font-semibold text-white disabled:opacity-40"
       >

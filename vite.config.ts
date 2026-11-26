@@ -3,11 +3,19 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const artifact = process.env.VITE_TARGET === 'artifact';
+
 export default defineConfig({
+  // The Artifact build is served from a sub-path with relative URLs and inlines fonts and images.
+  base: artifact ? './' : '/',
+  build: artifact
+    ? { outDir: 'dist-artifact', assetsInlineLimit: (file: string) => (/\.(woff2|png|svg)$/.test(file) ? true : undefined) }
+    : undefined,
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
+      disable: artifact,
       registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],

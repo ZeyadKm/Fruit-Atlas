@@ -1,16 +1,23 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router';
+import { BrowserRouter, MemoryRouter } from 'react-router';
+import { IS_ARTIFACT } from './lib/target';
 import { App } from './App';
 import { listenForInstallPrompt } from './pwa/install';
 import './index.css';
 
-listenForInstallPrompt();
+if (!IS_ARTIFACT) listenForInstallPrompt();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    {IS_ARTIFACT ? (
+      <MemoryRouter>
+        <App />
+      </MemoryRouter>
+    ) : (
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    )}
   </StrictMode>,
 );

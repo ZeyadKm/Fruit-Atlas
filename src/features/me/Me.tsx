@@ -13,6 +13,7 @@ import { Sheet } from '../../ui/Sheet';
 import { DataSection } from './DataSection';
 import { db, type Hemisphere, type ThemePref } from '../../db/db';
 import { isIOS, useInstall } from '../../pwa/install';
+import { IS_ARTIFACT } from '../../lib/target';
 import { updateSettings, useLogs, useProfile, useSettings } from '../../state/hooks';
 import { AVATARS } from '../onboarding/Onboarding';
 
@@ -138,7 +139,9 @@ export function Me() {
       </Section>
 
       <Section title="App">
-        {installed ? (
+        {IS_ARTIFACT ? (
+          <p className="px-4 py-3 text-sm text-ink-2">You’re using the web preview of Fruits Atlas. Your Atlas is saved in this browser.</p>
+        ) : installed ? (
           <Row label="Installed on this device" value="✓" />
         ) : deferred ? (
           <Row label="Install Fruits Atlas" value="Install" onClick={() => void install()} />

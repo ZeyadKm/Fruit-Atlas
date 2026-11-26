@@ -16,6 +16,7 @@ const Progress = lazy(() => import('./features/progress/Progress').then((m) => (
 const Atlas = lazy(() => import('./features/atlas/Atlas').then((m) => ({ default: m.Atlas })));
 import { setHapticsEnabled } from './lib/haptics';
 import { setSoundEnabled } from './lib/sound';
+import { IS_ARTIFACT } from './lib/target';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { useCelebrations } from './state/celebrations';
 import { useProfile, useSettings } from './state/hooks';
@@ -142,7 +143,7 @@ export function App() {
         <CelebrationLayer />
       </OnFirstUse>
       <ConfirmHost />
-      <UpdatePrompt />
+      {!IS_ARTIFACT && <UpdatePrompt />}
     </MotionConfig>
     </LazyMotion>
   );
