@@ -1,0 +1,146 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------- Design tokens (light = warm paper, dark = plum ink) ---------- */
+:root {
+  color-scheme: light;
+  --bg: #f7f1e6;
+  --surface: #fffaf2;
+  --surface-2: #f0e6d4;
+  --ink: #2b2233;
+  --ink-2: #6a5e72;
+  --line: #e2d5bf;
+  --primary: #c63f24;
+  --primary-ink: #ffffff;
+  --primary-soft: #fbe1d8;
+  --leaf: #2f7d4f;
+  --leaf-soft: #dcefdf;
+  --gold: #b97a00;
+  --gold-soft: #fbedc9;
+  --silhouette: #d9ccb6;
+  --silhouette-2: #cbbca3;
+  --shadow: 0 1px 2px rgb(60 40 20 / 0.06), 0 6px 18px rgb(60 40 20 / 0.08);
+  --rar-common: #8a7f75;
+  --rar-uncommon: #2f8a4e;
+  --rar-rare: #2f6fc4;
+  --rar-exotic: #8a4fd6;
+  --rar-legendary: #c48a0a;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1b1524;
+  --surface: #251d31;
+  --surface-2: #30263e;
+  --ink: #f6efe4;
+  --ink-2: #bcaec8;
+  --line: #3d3250;
+  --primary: #ff8a6a;
+  --primary-ink: #1b1524;
+  --primary-soft: #4a2a2a;
+  --leaf: #7ed69c;
+  --leaf-soft: #23402e;
+  --gold: #f4c45a;
+  --gold-soft: #463a1d;
+  --silhouette: #3b3049;
+  --silhouette-2: #4a3d5a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+  --rar-common: #b4a99f;
+  --rar-uncommon: #6fd08f;
+  --rar-rare: #79aef5;
+  --rar-exotic: #c39bff;
+  --rar-legendary: #f4c45a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-soft: var(--primary-soft);
+  --color-leaf: var(--leaf);
+  --color-leaf-soft: var(--leaf-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-silhouette: var(--silhouette);
+  --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
+  --font-sans: 'Nunito Variable', ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: var(--shadow);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Subtle paper grain on the page background. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: radial-gradient(rgb(120 90 50 / 0.07) 1px, transparent 1px);
+  background-size: 6px 6px;
+  z-index: 0;
+}
+:root[data-theme='dark'] body::before {
+  background-image: radial-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px);
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+@keyframes shimmer {
+  0% { opacity: 0.75; }
+  50% { opacity: 1; }
+  100% { opacity: 0.75; }
+}
+.shimmer {
+  animation: shimmer 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
