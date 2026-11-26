@@ -1,12 +1,35 @@
-import { CATALOG, getFruit } from '../catalog';
+import { CATALOG, getFruit, isCatalogFruit } from '../catalog';
 import type { LogEntry } from '../db/db';
 import { addDays, todayKey } from '../lib/day';
 
 /** Fruits in the Atlas: any catalog fruit with at least one log or backfill entry. */
 export function discoveredIds(logs: LogEntry[]): Set<string> {
   const out = new Set<string>();
-  for (const l of logs) if (getFruit(l.fruitId)) out.add(l.fruitId);
+  for (const l of logs) if (isCatalogFruit(l.fruitId)) out.add(l.fruitId);
   return out;
+}
+
+/** Custom fruits the user has logged. */
+export function customIdsLogged(logs: LogEntry[]): Set<string> {
+  const out = new Set<string>();
+  for (const l of logs) if (!isCatalogFruit(l.fruitId)) out.add(l.fruitId);
+  return out;
+}
+
+/** Per-fruit personal stats for the detail page. */
+export function fruitStats(logs: LogEntry[], fruitId: string) {
+  const mine = logs.filter((l) => l.fruitId === fruitId).sort((a, b) => (a.eatenAt < b.eatenAt ? -1 : 1));
+  const real = mine.filter((l) => l.source === 'log');
+  const rated = real.filter((l) => l.rating);
+  const noted = [...real].reverse().find((l) => l.note);
+  return {
+    firstDay: mine[0]?.eatenDay,
+    firstSource: mine[0]?.source,
+    timesEaten: real.length,
+    servings: real.reduce((n, l) => n + l.servings, 0),
+    avgRating: rated.length ? rated.reduce((n, l) => n + (l.rating ?? 0), 0) / rated.length : undefined,
+    latestNote: noted?.note,
+  };
 }
 
 /** Discoveries in order (first time each fruit appeared), newest first. */
@@ -17,7 +40,7 @@ export function discoveriesNewestFirst(logs: LogEntry[]): { fruitId: string; at:
     if (!prev || l.createdAt < prev) first.set(l.fruitId, l.createdAt);
   }
   return [...first.entries()]
-    .filter(([id]) => getFruit(id))
+    .filter(([id]) => isCatalogFruit(id))
     .map(([fruitId, at]) => ({ fruitId, at }))
     .sort((a, b) => (a.at < b.at ? 1 : -1));
 }

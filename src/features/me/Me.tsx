@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FruitArt } from '../../art/FruitArt';
-import { CATALOG_SIZE, getFruit } from '../../catalog';
+import { CATALOG, CATALOG_SIZE, getFruit } from '../../catalog';
+import { searchFruits } from '../../catalog/search';
+import { setAvoid } from '../../db/logs';
+import { Sheet } from '../../ui/Sheet';
 import { db, type Hemisphere, type ThemePref } from '../../db/db';
 import { isIOS, useInstall } from '../../pwa/install';
 import { discoveredIds } from '../../state/derive';
@@ -13,6 +16,7 @@ export function Me() {
   const logs = useLogs();
   const { deferred, installed, install } = useInstall();
   const [editing, setEditing] = useState(false);
+  const [avoidOpen, setAvoidOpen] = useState(false);
   if (!profile || !logs) return null;
   const avatar = getFruit(profile.avatar);
   const servings = logs.reduce((n, l) => n + (l.source === 'log' ? l.servings : 0), 0);
@@ -46,6 +50,14 @@ export function Me() {
         />
       </Section>
 
+      <Section title="Preferences">
+        <Row
+          label="Fruits I avoid"
+          value={profile.avoid?.length ? `${profile.avoid.length} hidden` : 'None'}
+          onClick={() => setAvoidOpen(true)}
+        />
+      </Section>
+
       <Section title="Look and feel">
         <Segmented<ThemePref>
           label="Theme"
@@ -68,6 +80,7 @@ export function Me() {
           onChange={(reducedMotion) => updateSettings({ reducedMotion })}
         />
         <Toggle label="Vibration feedback" checked={settings.haptics} onChange={(haptics) => updateSettings({ haptics })} />
+        <Toggle label="Sound effects" checked={Boolean(settings.sound)} onChange={(sound) => updateSettings({ sound })} />
       </Section>
 
       <Section title="App">
@@ -88,6 +101,45 @@ export function Me() {
             : 'Your Atlas is stored privately on this device. Installing the app helps keep it safe. Backups arrive in a later update.'}
         </p>
       </Section>
+
+      <Sheet open={avoidOpen} onClose={() => setAvoidOpen(false)} label="Fruits I avoid">
+        <AvoidEditor avoid={profile.avoid ?? []} />
+      </Sheet>
+    </div>
+  );
+}
+
+function AvoidEditor({ avoid }: { avoid: string[] }) {
+  const [q, setQ] = useState('');
+  const list = useMemo(() => (q.trim() ? searchFruits(q, 30) : [...avoid.map((id) => getFruit(id)!).filter(Boolean), ...CATALOG.filter((f) => !avoid.includes(f.id)).slice(0, 24)]), [q, avoid]);
+  return (
+    <div className="flex max-h-[80dvh] flex-col px-4 pt-3">
+      <h2 className="font-display text-xl font-semibold">Fruits I avoid</h2>
+      <p className="mt-1 text-sm text-ink-2">Allergies or dislikes. We won’t suggest these, and they don’t count against your completion. Logging one still counts.</p>
+      <input
+        data-autofocus
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Search fruits"
+        aria-label="Search fruits to avoid"
+        className="mt-3 min-h-12 rounded-2xl border border-line bg-bg px-4 outline-none focus:border-primary focus-visible:outline-none"
+      />
+      <ul className="mt-3 flex-1 overflow-y-auto pb-4">
+        {list.map((f) => {
+          const on = avoid.includes(f.id);
+          return (
+            <li key={f.id}>
+              <label className="flex min-h-14 items-center gap-3 border-b border-line">
+                <div className="size-10 shrink-0">
+                  <FruitArt art={f.art} />
+                </div>
+                <span className="flex-1 font-semibold">{f.name}</span>
+                <input type="checkbox" checked={on} onChange={(e) => void setAvoid(f.id, e.target.checked)} className="size-6 accent-[var(--primary)]" aria-label={`Avoid ${f.name}`} />
+              </label>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

@@ -1,26 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-async function onboard(page: Page, fruits: string[] = []) {
-  await page.goto('/');
-  await page.waitForURL('**/onboarding');
-  await page.getByRole('button', { name: 'Let’s start' }).click();
-  await page.getByLabel('Nickname').fill('Tester');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  for (const f of fruits) await page.getByRole('button', { name: f, exact: true }).click();
-  await page.getByRole('button', { name: fruits.length ? /^Collect \d+ fruits?$/ : 'None yet, continue' }).click();
-  await page.getByRole('button', { name: 'Start collecting' }).click();
-  await page.waitForURL((u) => u.pathname === '/');
-}
-
-/** Counts every click the user makes, so the tap budget can be asserted. */
-async function countTaps(page: Page) {
-  await page.evaluate(() => {
-    (window as unknown as { __taps: number }).__taps = 0;
-    document.addEventListener('click', () => (window as unknown as { __taps: number }).__taps++, true);
-  });
-  return () => page.evaluate(() => (window as unknown as { __taps: number }).__taps);
-}
+import { expect, test } from '@playwright/test';
+import { countTaps, onboard } from './helpers';
 
 test('onboarding backfills the Atlas and lands on Today', async ({ page }) => {
   await onboard(page, ['Banana', 'Apple', 'Mango']);
@@ -59,7 +38,10 @@ test('a first-ever fruit is announced as a new discovery', async ({ page }) => {
   await page.getByRole('button', { name: /^Lychee/ }).click();
   await expect(page.getByText('New to your Atlas')).toBeVisible();
   await page.getByRole('button', { name: 'Add Lychee' }).click();
-  await expect(page.getByText('New discovery! Lychee')).toBeVisible();
+  const reveal = page.getByRole('alertdialog', { name: /New discovery: Lychee, number 1/ });
+  await expect(reveal).toBeVisible();
+  await reveal.click();
+  await expect(reveal).toBeHidden();
   await expect(page.getByRole('link', { name: /Your Atlas/ })).toContainText('1');
 });
 
@@ -100,6 +82,8 @@ test('data survives a reload and the app works offline', async ({ page, context 
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Edit Banana' })).toBeVisible();
+  // The service worker must control the page before we can go offline.
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
   await context.setOffline(true);
   await page.reload();

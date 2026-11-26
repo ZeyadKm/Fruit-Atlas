@@ -1,4 +1,4 @@
-import { db, type Form, type LogEntry, type Profile } from './db';
+import { db, type CustomFruit, type DateRange, type Form, type LogEntry, type Profile } from './db';
 import { eatenAtFor, todayKey } from '../lib/day';
 
 export interface NewLog {
@@ -96,4 +96,56 @@ export async function saveProfile(p: Omit<Profile, 'id' | 'createdAt' | 'onboard
     onboardedAt: stamp,
     ...p,
   });
+}
+
+/* ---------------- Profile preferences ---------------- */
+
+async function patchProfile(fn: (p: Profile) => Partial<Profile>) {
+  await db.transaction('rw', db.profile, async () => {
+    const p = await db.profile.get('me');
+    if (!p) return;
+    await db.profile.put({ ...p, ...fn(p) });
+  });
+}
+
+function toggleIn(list: string[] | undefined, id: string, on: boolean): string[] {
+  const set = new Set(list ?? []);
+  if (on) set.add(id);
+  else set.delete(id);
+  return [...set];
+}
+
+export const setAvoid = (fruitId: string, avoid: boolean) => patchProfile((p) => ({ avoid: toggleIn(p.avoid, fruitId, avoid) }));
+
+export const setTryNext = (fruitId: string, on: boolean) => patchProfile((p) => ({ tryNext: toggleIn(p.tryNext, fruitId, on) }));
+
+/** Set the daily goal from `today` onward; past days keep the goal they had. */
+export const setDailyGoal = (goal: number, today: string = todayKey()) =>
+  patchProfile((p) => {
+    const goals = (p.goals ?? []).filter((g) => g.from < today);
+    goals.push({ from: today, goal });
+    return { goals };
+  });
+
+export const setVacation = (range: DateRange | null, today: string = todayKey()) =>
+  patchProfile((p) => {
+    // Keep finished vacations (they still neutralise those past days); replace any current/future one.
+    const past = (p.vacations ?? []).filter((v) => v.end < today);
+    return { vacations: range ? [...past, range] : past };
+  });
+
+/* ---------------- Custom fruits ---------------- */
+
+export async function addCustomFruit(name: string, colorFamily?: string, now: Date = new Date()): Promise<CustomFruit> {
+  const clean = name.trim().replace(/\s+/g, ' ').slice(0, 40);
+  const existing = await db.customFruits.where('name').equalsIgnoreCase(clean).first();
+  if (existing) return existing;
+  const fruit: CustomFruit = {
+    id: `custom-${uuid()}`,
+    name: clean.charAt(0).toUpperCase() + clean.slice(1),
+    ...(colorFamily ? { colorFamily } : {}),
+    createdAt: now.toISOString(),
+  };
+  await db.customFruits.add(fruit);
+  return fruit;
 }

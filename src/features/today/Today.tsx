@@ -166,9 +166,11 @@ export function Today() {
               const f = getFruit(fruitId);
               if (!f) return null;
               return (
-                <li key={fruitId} className="w-20 shrink-0 rounded-2xl border-2 bg-surface p-1.5 text-center" style={{ borderColor: f.rarity === 'common' ? 'var(--line)' : `var(--rar-${f.rarity})` }}>
-                  <FruitArt art={f.art} />
-                  <p className="truncate text-[11px] font-semibold">{f.name}</p>
+                <li key={fruitId} className="w-20 shrink-0">
+                  <Link to={`/atlas/${fruitId}`} className="block rounded-2xl border-2 bg-surface p-1.5 text-center" style={{ borderColor: f.rarity === 'common' ? 'var(--line)' : `var(--rar-${f.rarity})` }}>
+                    <FruitArt art={f.art} />
+                    <p className="truncate text-[11px] font-semibold">{f.name}</p>
+                  </Link>
                 </li>
               );
             })}
@@ -189,11 +191,13 @@ export function Today() {
           </div>
           <ul className="grid grid-cols-4 gap-2">
             {data.waiting.map((f) => (
-              <li key={f.id} className="rounded-2xl bg-surface p-1.5 text-center" aria-label={`Undiscovered: ${COLOR_LABELS[f.colorFamily]} fruit from ${REGION_LABELS[f.region]}`}>
-                <div className="shimmer">
-                  <FruitArt art={f.art} silhouette />
-                </div>
-                <p className="truncate text-[11px] text-ink-2">{COLOR_LABELS[f.colorFamily]}</p>
+              <li key={f.id}>
+                <Link to={`/atlas/${f.id}`} className="block rounded-2xl bg-surface p-1.5 text-center" aria-label={`Undiscovered: ${COLOR_LABELS[f.colorFamily]} fruit from ${REGION_LABELS[f.region]}`}>
+                  <div className="shimmer">
+                    <FruitArt art={f.art} silhouette />
+                  </div>
+                  <p className="truncate text-[11px] text-ink-2">{COLOR_LABELS[f.colorFamily]}</p>
+                </Link>
               </li>
             ))}
           </ul>

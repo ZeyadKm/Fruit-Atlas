@@ -19,15 +19,15 @@ Requirements are sorted into **11 categories** (see `research/FEATURES.md`). Eac
 
 - [x] **ONBD-01** (M): User can finish onboarding (nickname, avatar, hemisphere) in under 60 seconds, with every step skippable
 - [x] **ONBD-02** (M): User can backfill fruits they've eaten before from a visual picker, so their Atlas doesn't start empty
-- [ ] **ONBD-03** (S): User can maintain an avoid list (allergies or dislikes). Fruits on it are hidden from suggestions and excluded from completion totals
+- [x] **ONBD-03** (S): User can maintain an avoid list (allergies or dislikes). Fruits on it are hidden from suggestions and excluded from completion totals
 - [ ] **ONBD-04** (S): User can set and change a daily fruit goal (1–7 servings, default 3)
 
 ### Fruit Catalog Content (DATA) — Epic E3
 
 - [x] **DATA-01** (M): User can browse a curated catalog of ≥120 fruits. Each has a name, aliases, an original illustration, color family, botanical family, origin region, peak season and taste profile
 - [x] **DATA-02** (M): User sees a rarity tier on every fruit (Common, Uncommon, Rare, Exotic, Legendary)
-- [ ] **DATA-03** (S): User can read 2–3 fun facts and nutrition highlights (key vitamins and minerals, fiber; never calories) for each fruit
-- [ ] **DATA-04** (C): User can add a custom fruit missing from the catalog. It can be logged and appears in the Atlas flagged as "custom", but doesn't count toward official completion
+- [x] **DATA-03** (S): User can read 2–3 fun facts and nutrition highlights (key vitamins and minerals, fiber; never calories) for each fruit
+- [x] **DATA-04** (C): User can add a custom fruit missing from the catalog. It can be logged and appears in the Atlas flagged as "custom", but doesn't count toward official completion
 
 ### Fruit Logging (LOG) — Epic E4
 
@@ -36,16 +36,16 @@ Requirements are sorted into **11 categories** (see `research/FEATURES.md`). Eac
 - [x] **LOG-03** (M): User can set servings (½–5, default 1) and form (fresh, dried, juice, smoothie, cooked; default fresh) while logging
 - [x] **LOG-04** (S): User can backdate a log to any of the previous 7 days
 - [x] **LOG-05** (M): User can edit or delete any log entry from their history
-- [ ] **LOG-06** (C): User can add an optional 1–5 star taste rating and a short note to a log
+- [x] **LOG-06** (C): User can add an optional 1–5 star taste rating and a short note to a log
 
 ### Atlas & Discovery (ATLS) — Epic E5
 
-- [ ] **ATLS-01** (M): User sees their Atlas as a grid of collectible cards. Discovered fruits show full art; undiscovered fruits show a silhouette, a "?" name and a hint (color, region)
-- [ ] **ATLS-02** (M): User can filter and sort the Atlas by category: color family, botanical family, origin region, season, rarity, and discovered vs. undiscovered
-- [ ] **ATLS-03** (S): User can search the Atlas by name or alias
-- [ ] **ATLS-04** (M): User can open a fruit detail page with art, facts, rarity and personal stats (first eaten, times eaten, average rating)
-- [ ] **ATLS-05** (M): User sees overall completion % and per-category completion (for example "Citrus 6/14")
-- [ ] **ATLS-06** (M): User sees a card-reveal celebration the first time they log a new fruit
+- [x] **ATLS-01** (M): User sees their Atlas as a grid of collectible cards. Discovered fruits show full art; undiscovered fruits show a silhouette, a "?" name and a hint (color, region)
+- [x] **ATLS-02** (M): User can filter and sort the Atlas by category: color family, botanical family, origin region, season, rarity, and discovered vs. undiscovered
+- [x] **ATLS-03** (S): User can search the Atlas by name or alias
+- [x] **ATLS-04** (M): User can open a fruit detail page with art, facts, rarity and personal stats (first eaten, times eaten, average rating)
+- [x] **ATLS-05** (M): User sees overall completion % and per-category completion (for example "Citrus 6/14")
+- [x] **ATLS-06** (M): User sees a card-reveal celebration the first time they log a new fruit
 
 ### Experience & Levels (XP) — Epic E6
 
@@ -164,16 +164,16 @@ A requirement is **Complete** when:
 | LOG-04 | Phase 1 | Complete |
 | LOG-05 | Phase 1 | Complete |
 | FEEL-01 | Phase 1 | Complete |
-| ATLS-01 | Phase 2 | Pending |
-| ATLS-02 | Phase 2 | Pending |
-| ATLS-03 | Phase 2 | Pending |
-| ATLS-04 | Phase 2 | Pending |
-| ATLS-05 | Phase 2 | Pending |
-| ATLS-06 | Phase 2 | Pending |
-| DATA-03 | Phase 2 | Pending |
-| DATA-04 | Phase 2 | Pending |
-| ONBD-03 | Phase 2 | Pending |
-| LOG-06 | Phase 2 | Pending |
+| ATLS-01 | Phase 2 | Complete |
+| ATLS-02 | Phase 2 | Complete |
+| ATLS-03 | Phase 2 | Complete |
+| ATLS-04 | Phase 2 | Complete |
+| ATLS-05 | Phase 2 | Complete |
+| ATLS-06 | Phase 2 | Complete |
+| DATA-03 | Phase 2 | Complete |
+| DATA-04 | Phase 2 | Complete |
+| ONBD-03 | Phase 2 | Complete |
+| LOG-06 | Phase 2 | Complete |
 | XP-01 | Phase 3 | Pending |
 | XP-02 | Phase 3 | Pending |
 | XP-03 | Phase 3 | Pending |
@@ -217,4 +217,4 @@ A requirement is **Complete** when:
 
 ---
 *Requirements defined: 2026-11-26*
-*Last updated: 2026-11-26 after Phase 1*
+*Last updated: 2026-11-26 after Phase 2*

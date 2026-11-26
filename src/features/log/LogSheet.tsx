@@ -1,24 +1,19 @@
 import { useMemo, useState } from 'react';
 import { FruitArt } from '../../art/FruitArt';
-import { CATALOG_SIZE, getFruit } from '../../catalog';
+import { customFruitList, getFruit, isCatalogFruit, setCustomFruits } from '../../catalog';
 import { searchFruits } from '../../catalog/search';
-import { FORMS, FORM_LABELS, type Form, type LogEntry } from '../../db/db';
-import { addLog, deleteLog, restoreLog, updateLog } from '../../db/logs';
+import { COLOR_FAMILIES, COLOR_LABELS } from '../../catalog/types';
+import { db, FORMS, FORM_LABELS, type Form, type LogEntry } from '../../db/db';
+import { addCustomFruit } from '../../db/logs';
 import { dayChipLabel, recentDays, todayKey } from '../../lib/day';
-import { haptic } from '../../lib/haptics';
 import { discoveredIds, quickPicks } from '../../state/derive';
 import { useLogs } from '../../state/hooks';
 import { useLogSheet } from '../../state/ui';
+import { formatServings, logFruit, removeLog, saveLogEdit } from '../../state/actions';
 import { RarityChip } from '../../ui/RarityChip';
 import { Sheet } from '../../ui/Sheet';
-import { toast } from '../../ui/toast';
 
-export function formatServings(n: number): string {
-  const whole = Math.floor(n);
-  const half = n - whole >= 0.5;
-  if (whole === 0) return half ? '½' : '0';
-  return `${whole}${half ? '½' : ''}`;
-}
+export { formatServings };
 
 export function LogSheet() {
   const { open, fruitId, editing, close } = useLogSheet();
@@ -53,8 +48,23 @@ function PickStep({ logs, onPick }: { logs: LogEntry[]; onPick: (id: string) => 
   const [q, setQ] = useState('');
   const discovered = useMemo(() => discoveredIds(logs), [logs]);
   const picks = useMemo(() => quickPicks(logs), [logs]);
-  const results = useMemo(() => searchFruits(q, 24), [q]);
+  const results = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return [];
+    const customs = customFruitList().filter((f) => f.name.toLowerCase().includes(term));
+    return [...searchFruits(q, 24), ...customs];
+  }, [q]);
   const list = q.trim() ? results.map((f) => f.id) : picks;
+  const [color, setColor] = useState<string>('');
+  const [creating, setCreating] = useState(false);
+
+  async function createCustom() {
+    if (creating) return;
+    setCreating(true);
+    const c = await addCustomFruit(q, color || undefined);
+    setCustomFruits([...(await db.customFruits.toArray())]);
+    onPick(c.id);
+  }
 
   return (
     <div className="flex min-h-[60dvh] flex-col px-4 pt-3">
@@ -81,13 +91,38 @@ function PickStep({ logs, onPick }: { logs: LogEntry[]; onPick: (id: string) => 
         {q.trim() ? `${results.length} match${results.length === 1 ? '' : 'es'}` : 'Your usual fruits'}
       </p>
       {q.trim() && results.length === 0 ? (
-        <p className="py-8 text-center text-ink-2">No fruit called “{q}” yet. Try another spelling.</p>
+        <div className="py-4">
+          <p className="text-center text-ink-2">No fruit called “{q.trim()}” in the Atlas yet.</p>
+          {q.trim().length >= 2 && (
+            <div className="mt-4 rounded-3xl border border-line bg-bg p-4">
+              <p className="font-display font-semibold">Add “{q.trim()}” as your own fruit?</p>
+              <p className="mt-0.5 text-sm text-ink-2">It’s saved to your log but doesn’t count toward completion.</p>
+              <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Colour">
+                {COLOR_FAMILIES.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    role="radio"
+                    aria-checked={color === c}
+                    onClick={() => setColor(color === c ? '' : c)}
+                    className={`min-h-9 rounded-full border px-3 text-sm font-semibold ${color === c ? 'border-primary bg-primary-soft' : 'border-line bg-surface text-ink-2'}`}
+                  >
+                    {COLOR_LABELS[c]}
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={() => void createCustom()} disabled={creating} className="mt-3 min-h-12 w-full rounded-2xl bg-primary font-display font-semibold text-primary-ink disabled:opacity-60">
+                Add “{q.trim()}”
+              </button>
+            </div>
+          )}
+        </div>
       ) : (
         <ul className="grid grid-cols-4 gap-2 overflow-y-auto pb-4" aria-label="Fruits">
           {list.map((id) => {
             const f = getFruit(id);
             if (!f) return null;
-            const isNew = !discovered.has(id);
+            const isNew = isCatalogFruit(id) && !discovered.has(id);
             return (
               <li key={id}>
                 <button
@@ -133,41 +168,29 @@ function DetailsStep({
   const [servings, setServings] = useState(editing?.servings || 1);
   const [form, setForm] = useState<Form>(editing?.form ?? 'fresh');
   const [day, setDay] = useState(editing?.eatenDay ?? todayKey());
+  const [rating, setRating] = useState(editing?.rating ?? 0);
+  const [note, setNote] = useState(editing?.note ?? '');
+  const [extras, setExtras] = useState(Boolean(editing?.rating || editing?.note));
   const [busy, setBusy] = useState(false);
   const days = useMemo(() => {
     const d = recentDays(7);
     if (editing && !d.includes(editing.eatenDay)) d.push(editing.eatenDay);
     return d;
   }, [editing]);
-  const isNew = !editing && !discoveredIds(logs).has(fruitId);
+  const isNew = !editing && isCatalogFruit(fruitId) && !discoveredIds(logs).has(fruitId);
 
   async function submit() {
     if (busy) return;
     setBusy(true);
     try {
+      const cleanNote = note.trim().slice(0, 140);
       if (editing) {
-        await updateLog(editing.id, { servings, form, eatenDay: day });
-        toast({ title: 'Saved', body: `${fruit.name} · ${formatServings(servings)} serving${servings === 1 ? '' : 's'}`, art: fruit.art });
+        const ok = await saveLogEdit(editing, { servings, form, eatenDay: day, rating: rating || undefined, note: cleanNote || undefined });
+        if (!ok) return;
       } else {
-        const { isNewDiscovery } = await addLog({ fruitId, servings, form, eatenDay: day });
-        if (isNewDiscovery) {
-          haptic([18, 40, 18]);
-          const count = discoveredIds(logs).size + 1;
-          toast({
-            tone: 'discovery',
-            title: `New discovery! ${fruit.name}`,
-            body: `#${count} of ${CATALOG_SIZE} in your Atlas`,
-            art: fruit.art,
-            duration: 4200,
-          });
-        } else {
-          haptic(12);
-          toast({
-            title: `${fruit.name} logged`,
-            body: `${formatServings(servings)} serving${servings === 1 ? '' : 's'} · ${FORM_LABELS[form].toLowerCase()} · ${dayChipLabel(day).toLowerCase()}`,
-            art: fruit.art,
-          });
-        }
+        onDone();
+        await logFruit({ fruitId, servings, form, eatenDay: day, ...(rating ? { rating } : {}), ...(cleanNote ? { note: cleanNote } : {}) });
+        return;
       }
       onDone();
     } finally {
@@ -177,16 +200,8 @@ function DetailsStep({
 
   async function remove() {
     if (!editing) return;
-    const removed = await deleteLog(editing.id);
-    onDone();
-    if (removed) {
-      toast({
-        title: `${fruit.name} removed`,
-        art: fruit.art,
-        duration: 5000,
-        action: { label: 'Undo', run: () => void restoreLog(removed) },
-      });
-    }
+    const ok = await removeLog(editing);
+    if (ok) onDone();
   }
 
   return (
@@ -209,7 +224,7 @@ function DetailsStep({
         <div className="min-w-0">
           <h2 className="font-display text-2xl font-semibold leading-tight">{fruit.name}</h2>
           <div className="mt-1">
-            <RarityChip rarity={fruit.rarity} />
+            {fruit.custom ? <span className="rounded-full border border-line px-2 text-xs leading-6 font-semibold text-ink-2">Your own fruit</span> : <RarityChip rarity={fruit.rarity} />}
           </div>
         </div>
       </div>
@@ -232,6 +247,38 @@ function DetailsStep({
 
       <ChipGroup label="Form" value={form} onChange={setForm} options={FORMS.map((f) => ({ value: f, label: FORM_LABELS[f] }))} />
       <ChipGroup label="When" value={day} onChange={setDay} options={days.map((d) => ({ value: d, label: dayChipLabel(d) }))} />
+
+      {extras ? (
+        <fieldset className="mt-4">
+          <legend className="text-xs font-bold uppercase tracking-wide text-ink-2">How was it?</legend>
+          <div className="mt-1 flex gap-1" role="radiogroup" aria-label="Taste rating">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                role="radio"
+                aria-checked={rating === n}
+                aria-label={`${n} star${n === 1 ? '' : 's'}`}
+                onClick={() => setRating(rating === n ? 0 : n)}
+                className={`grid size-11 place-items-center text-3xl ${n <= rating ? 'text-[var(--gold)]' : 'text-line'}`}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value.slice(0, 140))}
+            placeholder="A note for future you (optional)"
+            aria-label="Note"
+            className="mt-2 min-h-12 w-full rounded-2xl border border-line bg-bg px-4 outline-none focus:border-primary focus-visible:outline-none"
+          />
+        </fieldset>
+      ) : (
+        <button type="button" onClick={() => setExtras(true)} className="mt-3 min-h-11 self-start text-sm font-semibold text-primary">
+          + Rate it or add a note
+        </button>
+      )}
 
       <div className="mt-6 flex gap-3 pb-2">
         {editing && (

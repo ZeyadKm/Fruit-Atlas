@@ -30,6 +30,18 @@ export interface LogEntry {
 
 export type Hemisphere = 'north' | 'south';
 
+export interface DateRange {
+  /** Inclusive local day keys, YYYY-MM-DD. */
+  start: string;
+  end: string;
+}
+
+export interface GoalChange {
+  /** Local day the goal took effect (inclusive). */
+  from: string;
+  goal: number;
+}
+
 export interface Profile {
   id: 'me';
   nickname: string;
@@ -37,6 +49,23 @@ export interface Profile {
   hemisphere: Hemisphere;
   createdAt: string;
   onboardedAt: string;
+  /** Fruits hidden from suggestions and completion totals (allergies, dislikes). */
+  avoid?: string[];
+  /** Daily servings goal history, oldest first. Empty = goal not chosen yet (default 3). */
+  goals?: GoalChange[];
+  /** Vacation ranges: neutral days for streaks. */
+  vacations?: DateRange[];
+  /** Fruits the user pinned to try next. */
+  tryNext?: string[];
+}
+
+export interface CustomFruit {
+  /** Always starts with "custom-". */
+  id: string;
+  name: string;
+  colorFamily?: string;
+  region?: string;
+  createdAt: string;
 }
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -47,6 +76,15 @@ export interface Settings {
   reducedMotion: 'system' | 'on' | 'off';
   haptics: boolean;
   persisted: boolean | null;
+  sound?: boolean;
+  /** One-time tips already shown (e.g. 'juice'). */
+  seenTips?: string[];
+  /** ISO week key (YYYY-Www) of the last weekly recap shown. */
+  lastRecapWeek?: string;
+  /** Last streak event acknowledged (e.g. 'freeze:2026-11-24'), so notices show once. */
+  lastStreakNotice?: string;
+  /** Saved Atlas filters. */
+  atlasFilters?: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -61,6 +99,7 @@ export class AtlasDB extends Dexie {
   logs!: EntityTable<LogEntry, 'id'>;
   profile!: EntityTable<Profile, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
+  customFruits!: EntityTable<CustomFruit, 'id'>;
 
   constructor(name = 'fruits-atlas') {
     super(name);
@@ -68,6 +107,9 @@ export class AtlasDB extends Dexie {
       logs: 'id, fruitId, eatenDay, [fruitId+eatenDay], source, createdAt',
       profile: 'id',
       settings: 'id',
+    });
+    this.version(2).stores({
+      customFruits: 'id, name',
     });
   }
 }

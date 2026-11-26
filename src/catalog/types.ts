@@ -80,6 +80,8 @@ export interface FruitData {
   facts: string[];
   nutrition: string[];
   art: FruitArtSpec;
+  /** Set on user-added fruits (not part of the catalog). */
+  custom?: true;
 }
 
 export const COLOR_LABELS: Record<ColorFamily, string> = {

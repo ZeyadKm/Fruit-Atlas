@@ -11,7 +11,7 @@ Seven vertical-MVP phases. Each one ships a usable slice that can be tested on a
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
 - [x] **Phase 1: First Bite** - PWA shell, design system, catalog, onboarding with backfill, 3-tap logging
-- [ ] **Phase 2: The Atlas** - Collectible card grid, silhouettes, category filters, fruit detail, discovery reveal
+- [x] **Phase 2: The Atlas** - Collectible card grid, silhouettes, category filters, fruit detail, discovery reveal
 - [ ] **Phase 3: Experience & Levels** - Variety-weighted XP engine, XP bar, ranks, level-up celebrations
 - [ ] **Phase 4: Achievements** - 30+ tiered badges across 6 tracks, gallery with progress, unlock celebrations
 - [ ] **Phase 5: Habits & Streaks** - Daily goal ring, forgiving streaks with freezes, vacation mode, weekly recap
@@ -55,9 +55,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 02-01: Atlas grid, filter/sort sheet, search, completion counters (engine: coverage.ts)
-- [ ] 02-02: Fruit detail page + facts/nutrition content pass + rating/note on logs
-- [ ] 02-03: Celebration queue + discovery reveal overlay; avoid list; custom fruits
+- [x] 02-01: Atlas grid, filter/sort sheet, search, completion counters (engine: coverage.ts)
+- [x] 02-02: Fruit detail page + facts/nutrition content pass + rating/note on logs
+- [x] 02-03: Celebration queue + discovery reveal overlay; avoid list; custom fruits
 
 ### Phase 3: Experience & Levels
 **Goal**: Every log earns visible, variety-weighted XP. The user levels up through named ranks, and stats always reconcile after edits.
@@ -158,7 +158,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. First Bite | 4/4 | Complete | 2026-11-26 |
-| 2. The Atlas | 0/3 | Not started | - |
+| 2. The Atlas | 3/3 | Complete | 2026-11-26 |
 | 3. Experience & Levels | 0/3 | Not started | - |
 | 4. Achievements | 0/2 | Not started | - |
 | 5. Habits & Streaks | 0/2 | Not started | - |
