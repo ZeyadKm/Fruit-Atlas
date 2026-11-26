@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo } from 'react';
 import { FruitArt } from '../../art/FruitArt';
 import { CATALOG_SIZE, getFruit } from '../../catalog';
@@ -30,7 +30,7 @@ export function CelebrationLayer() {
   return (
     <AnimatePresence mode="wait">
       {current && (
-        <motion.div
+        <m.div
           key={JSON.stringify(current)}
           role="alertdialog"
           aria-modal="true"
@@ -46,7 +46,7 @@ export function CelebrationLayer() {
           {current.kind === 'achievement' && <Achievement c={current} />}
           {current.kind === 'goal' && <Goal c={current} />}
           <p className="absolute bottom-[max(env(safe-area-inset-bottom),1.5rem)] text-sm font-semibold text-white/70">Tap to continue</p>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
@@ -80,7 +80,7 @@ function Discovery({ c }: { c: Extract<Celebration, { kind: 'discovery' }> }) {
       {big && !reduce && <Confetti />}
       <p className="font-display text-sm font-bold tracking-[0.2em] text-white/80 uppercase">New discovery</p>
       <div className="mt-4 [perspective:900px]">
-        <motion.div
+        <m.div
           className="relative h-72 w-56 [transform-style:preserve-3d]"
           initial={reduce ? { opacity: 0 } : { rotateY: 0, scale: 0.8 }}
           animate={reduce ? { opacity: 1 } : { rotateY: 180, scale: 1 }}
@@ -106,14 +106,14 @@ function Discovery({ c }: { c: Extract<Celebration, { kind: 'discovery' }> }) {
               <RarityChip rarity={fruit.rarity} />
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </div>
-      <motion.div className="mt-6 max-w-xs text-center" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0.1 : 1 }}>
+      <m.div className="mt-6 max-w-xs text-center" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0.1 : 1 }}>
         <p className="font-display text-xl font-semibold text-white">
           #{c.n} of {CATALOG_SIZE} in your Atlas{c.xp ? ` · +${c.xp} XP` : ''}
         </p>
         {fruit.facts[0] && <p className="mt-2 text-white/80">{fruit.facts[0]}</p>}
-      </motion.div>
+      </m.div>
     </>
   );
 }
@@ -128,7 +128,7 @@ function LevelUp({ c }: { c: Extract<Celebration, { kind: 'level' }> }) {
     <>
       {!reduce && <Confetti />}
       <p className="font-display text-sm font-bold tracking-[0.2em] text-white/80 uppercase">Level up</p>
-      <motion.div
+      <m.div
         className="mt-4 grid size-44 place-items-center rounded-full border-8 border-[var(--gold)] bg-surface shadow-[0_0_80px_var(--gold)]"
         initial={reduce ? { opacity: 0 } : { scale: 0.3, rotate: -30 }}
         animate={reduce ? { opacity: 1 } : { scale: 1, rotate: 0 }}
@@ -138,7 +138,7 @@ function LevelUp({ c }: { c: Extract<Celebration, { kind: 'level' }> }) {
           {c.rankEmoji && <div className="text-4xl" aria-hidden>{c.rankEmoji}</div>}
           <div className="font-display text-6xl font-semibold leading-none">{c.level}</div>
         </div>
-      </motion.div>
+      </m.div>
       <p className="mt-6 text-center font-display text-2xl font-semibold text-white">
         {c.rank ? `You’re now a ${c.rank}!` : `Level ${c.level}!`}
       </p>
@@ -161,9 +161,9 @@ function Achievement({ c }: { c: Extract<Celebration, { kind: 'achievement' }> }
       <p className="font-display text-sm font-bold tracking-[0.2em] text-white/80 uppercase">
         {c.ids.length > 1 ? `${c.ids.length} badges unlocked` : 'Badge unlocked'}
       </p>
-      <motion.div className="mt-5" initial={reduce ? { opacity: 0 } : { scale: 0.2, rotate: 20 }} animate={reduce ? { opacity: 1 } : { scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}>
+      <m.div className="mt-5" initial={reduce ? { opacity: 0 } : { scale: 0.2, rotate: 20 }} animate={reduce ? { opacity: 1 } : { scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}>
         <Medal id={first.id} tier={first.tier} size={150} />
-      </motion.div>
+      </m.div>
       <p className="mt-5 text-center font-display text-2xl font-semibold text-white">{first.name}</p>
       {c.ids.length > 1 && <p className="mt-1 text-center text-white/80">and {c.ids.slice(1).map((a) => a.name).join(', ')}</p>}
     </>
@@ -206,7 +206,7 @@ function Confetti() {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden>
       {pieces.map((p, i) => (
-        <motion.span
+        <m.span
           key={i}
           className="absolute block rounded-sm"
           style={{ width: p.w, height: p.w * 1.6, background: p.c }}

@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
 import { FruitArt } from '../../art/FruitArt';
@@ -217,7 +217,7 @@ export function Today() {
           <span className="text-lg text-ink-2"> / {state.coverage.overall.total} fruits</span>
         </p>
         <div className="mt-2 h-3 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuemin={0} aria-valuemax={state.coverage.overall.total} aria-valuenow={state.coverage.overall.discovered} aria-label="Fruits discovered">
-          <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,var(--leaf),var(--gold))]" initial={false} animate={{ width: `${Math.max(pct, 2)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+          <m.div className="h-full rounded-full bg-[linear-gradient(90deg,var(--leaf),var(--gold))]" initial={false} animate={{ width: `${Math.max(pct, 2)}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
         </div>
       </Link>
 

@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -29,7 +29,7 @@ export function Sheet({ open, onClose, label, children }: Props) {
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-40 flex items-end justify-center">
-          <motion.button
+          <m.button
             type="button"
             aria-label="Close"
             className="absolute inset-0 bg-black/35"
@@ -38,7 +38,7 @@ export function Sheet({ open, onClose, label, children }: Props) {
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
-          <motion.div
+          <m.div
             ref={panel}
             role="dialog"
             aria-modal="true"
@@ -52,7 +52,7 @@ export function Sheet({ open, onClose, label, children }: Props) {
           >
             <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line" aria-hidden />
             {children}
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>,

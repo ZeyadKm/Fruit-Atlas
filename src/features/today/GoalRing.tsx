@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { formatServings } from '../../state/actions';
 
 /** Daily goal ring: fills toward the goal, turns into a check when met. */
@@ -11,7 +11,7 @@ export function GoalRing({ servings, goal, size = 112 }: { servings: number; goa
     <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`${formatServings(servings)} of ${goal} servings today${met ? ', goal reached' : ''}`}>
       <svg viewBox="0 0 100 100" width={size} height={size} className="-rotate-90">
         <circle cx="50" cy="50" r={r} fill="none" stroke="var(--surface-2)" strokeWidth="10" />
-        <motion.circle
+        <m.circle
           cx="50"
           cy="50"
           r={r}
@@ -27,12 +27,12 @@ export function GoalRing({ servings, goal, size = 112 }: { servings: number; goa
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         {met ? (
-          <motion.div initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 14 }}>
+          <m.div initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 14 }}>
             <div className="font-display text-3xl leading-none text-leaf">✓</div>
             <div className="mt-0.5 text-[11px] font-bold text-leaf">
               {formatServings(servings)}/{goal}
             </div>
-          </motion.div>
+          </m.div>
         ) : (
           <div>
             <div className="font-display text-2xl leading-none font-semibold">

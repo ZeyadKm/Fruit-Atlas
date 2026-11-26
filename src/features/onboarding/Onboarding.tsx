@@ -1,5 +1,5 @@
-import { AnimatePresence, motion } from 'motion/react';
-import { useMemo, useState } from 'react';
+import { AnimatePresence, m } from 'motion/react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { FruitArt } from '../../art/FruitArt';
 import { CATALOG, CATALOG_SIZE, getFruit } from '../../catalog';
@@ -7,6 +7,7 @@ import { searchFruits } from '../../catalog/search';
 import type { Hemisphere } from '../../db/db';
 import { saveProfile, setBackfill } from '../../db/logs';
 import { haptic } from '../../lib/haptics';
+import { toast } from '../../ui/toast';
 import { updateSettings } from '../../state/hooks';
 
 export const AVATARS = ['apple', 'banana', 'strawberry', 'orange', 'grape', 'watermelon', 'pineapple', 'mango', 'cherry', 'kiwi', 'peach', 'avocado'];
@@ -55,7 +56,7 @@ export function Onboarding() {
   const stepIndex = STEPS.indexOf(step);
 
   return (
-    <div className="relative z-10 mx-auto flex min-h-dvh max-w-lg flex-col px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]">
+    <main className="relative z-10 mx-auto flex min-h-dvh max-w-lg flex-col px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-[max(env(safe-area-inset-bottom),1rem)]">
       <div className="flex h-11 items-center justify-between">
         <div className="flex gap-1.5" aria-label={`Step ${stepIndex + 1} of ${STEPS.length}`} role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={stepIndex + 1}>
           {STEPS.map((s, i) => (
@@ -70,7 +71,7 @@ export function Onboarding() {
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.div
+        <m.div
           key={step}
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
@@ -78,16 +79,16 @@ export function Onboarding() {
           transition={{ duration: 0.22 }}
           className="flex flex-1 flex-col"
         >
-          {step === 'welcome' && <Welcome onNext={next} />}
+          {step === 'welcome' && <Welcome onNext={next} onRestored={() => navigate('/', { replace: true })} />}
           {step === 'you' && (
             <You nickname={nickname} setNickname={setNickname} avatar={avatar} setAvatar={setAvatar} onNext={next} />
           )}
           {step === 'hemisphere' && <HemisphereStep value={hemisphere} onChange={setHemisphere} onNext={next} />}
           {step === 'backfill' && <Backfill picked={picked} setPicked={setPicked} onNext={next} />}
           {step === 'done' && <Done count={picked.size} picked={picked} onFinish={finish} saving={saving} />}
-        </motion.div>
+        </m.div>
       </AnimatePresence>
-    </div>
+    </main>
   );
 }
 
@@ -104,7 +105,35 @@ function PrimaryButton({ children, onClick, disabled }: { children: string; onCl
   );
 }
 
-function Welcome({ onNext }: { onNext: () => void }) {
+function RestoreLink({ onRestored }: { onRestored: () => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  async function onFile(f: File | undefined) {
+    if (!f) return;
+    const { applyImport, parseBackup } = await import('../../db/backup');
+    const parsed = parseBackup(await f.text());
+    if (!parsed.ok) {
+      toast({ title: 'Couldn’t restore', body: parsed.error, duration: 6000 });
+      return;
+    }
+    if (!parsed.backup.profile) {
+      toast({ title: 'Couldn’t restore', body: 'This backup has no profile in it.', duration: 6000 });
+      return;
+    }
+    await applyImport(parsed.backup, 'replace');
+    toast({ title: `Welcome back, ${parsed.backup.profile.nickname}!`, body: 'Your Atlas is restored.' });
+    onRestored();
+  }
+  return (
+    <>
+      <button type="button" onClick={() => ref.current?.click()} className="mt-3 min-h-11 w-full text-sm font-semibold text-ink-2">
+        Moving phones? Restore from a backup
+      </button>
+      <input ref={ref} type="file" accept="application/json,.json" className="sr-only" aria-label="Backup file to restore" onChange={(e) => void onFile(e.target.files?.[0])} />
+    </>
+  );
+}
+
+function Welcome({ onNext, onRestored }: { onNext: () => void; onRestored: () => void }) {
   const hero = ['strawberry', 'mango', 'dragon-fruit', 'kiwi', 'banana', 'grape', 'lychee'].map((id) => getFruit(id)).filter(Boolean);
   return (
     <>
@@ -113,7 +142,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
           const angle = (i / hero.length) * Math.PI * 2 - Math.PI / 2;
           const r = i === 0 ? 0 : 88;
           return (
-            <motion.div
+            <m.div
               key={f!.id}
               className="absolute"
               style={{ left: `calc(50% + ${Math.cos(angle) * r}px - ${i === 0 ? 56 : 36}px)`, top: `calc(50% + ${Math.sin(angle) * r * 0.8}px - ${i === 0 ? 56 : 36}px)` }}
@@ -124,7 +153,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
               <div className={i === 0 ? 'size-28' : 'size-[72px]'}>
                 <FruitArt art={f!.art} silhouette={i % 3 === 2} />
               </div>
-            </motion.div>
+            </m.div>
           );
         })}
       </div>
@@ -137,6 +166,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
         Log fruit in a few taps, fill your Atlas, and discover the {CATALOG_SIZE - 20}+ fruits you haven’t tried yet.
       </p>
       <PrimaryButton onClick={onNext}>Let’s start</PrimaryButton>
+      <RestoreLink onRestored={onRestored} />
     </>
   );
 }
@@ -271,13 +301,13 @@ function Backfill({ picked, setPicked, onNext }: { picked: Set<string>; setPicke
                   on ? 'border-leaf bg-leaf-soft' : 'border-transparent bg-surface'
                 }`}
               >
-                <motion.div className="size-14" animate={on ? { scale: [1, 1.18, 1] } : { scale: 1 }} transition={{ duration: 0.3 }}>
+                <m.div className="size-14" animate={on ? { scale: [1, 1.18, 1] } : { scale: 1 }} transition={{ duration: 0.3 }}>
                   <FruitArt art={f.art} />
-                </motion.div>
+                </m.div>
                 <span className="mt-0.5 w-full truncate text-center text-[12px] font-semibold">{f.name}</span>
                 <AnimatePresence>
                   {on && (
-                    <motion.span
+                    <m.span
                       initial={{ scale: 2.2, opacity: 0, rotate: -25 }}
                       animate={{ scale: 1, opacity: 1, rotate: -12 }}
                       exit={{ scale: 0.6, opacity: 0 }}
@@ -286,7 +316,7 @@ function Backfill({ picked, setPicked, onNext }: { picked: Set<string>; setPicke
                       aria-hidden
                     >
                       ✓
-                    </motion.span>
+                    </m.span>
                   )}
                 </AnimatePresence>
               </button>
@@ -309,7 +339,7 @@ function Done({ count, picked, onFinish, saving }: { count: number; picked: Set<
         {(fan.length ? fan : [getFruit('apple'), getFruit('banana'), getFruit('orange')].filter(Boolean)).map((f, i, arr) => {
           const mid = (arr.length - 1) / 2;
           return (
-            <motion.div
+            <m.div
               key={f!.id}
               initial={{ y: 60, opacity: 0, rotate: 0 }}
               animate={{ y: Math.abs(i - mid) * 8, opacity: 1, rotate: (i - mid) * 10 }}
@@ -318,7 +348,7 @@ function Done({ count, picked, onFinish, saving }: { count: number; picked: Set<
               style={{ left: `calc(50% - 48px + ${(i - mid) * 38}px)` }}
             >
               <FruitArt art={f!.art} silhouette={!fan.length} />
-            </motion.div>
+            </m.div>
           );
         })}
       </div>

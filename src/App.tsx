@@ -1,26 +1,31 @@
-import { MotionConfig } from 'motion/react';
-import { lazy, Suspense, useEffect } from 'react';
+import { LazyMotion, MotionConfig } from 'motion/react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { setCustomFruits } from './catalog';
 import { db } from './db/db';
-import { CelebrationLayer } from './features/celebrate/CelebrationLayer';
-import { LogSheet } from './features/log/LogSheet';
 import { Today } from './features/today/Today';
-const Onboarding = lazy(() => import('./features/onboarding/Onboarding').then((m) => ({ default: m.Onboarding })));
+import { Onboarding } from './features/onboarding/Onboarding';
 const Me = lazy(() => import('./features/me/Me').then((m) => ({ default: m.Me })));
 const History = lazy(() => import('./features/history/History').then((m) => ({ default: m.History })));
 const FruitDetail = lazy(() => import('./features/fruit/FruitDetail').then((m) => ({ default: m.FruitDetail })));
+const LogSheet = lazy(() => import('./features/log/LogSheet').then((m) => ({ default: m.LogSheet })));
+const CelebrationLayer = lazy(() => import('./features/celebrate/CelebrationLayer').then((m) => ({ default: m.CelebrationLayer })));
 const Badges = lazy(() => import('./features/badges/Badges').then((m) => ({ default: m.Badges })));
 const Progress = lazy(() => import('./features/progress/Progress').then((m) => ({ default: m.Progress })));
 const Atlas = lazy(() => import('./features/atlas/Atlas').then((m) => ({ default: m.Atlas })));
 import { setHapticsEnabled } from './lib/haptics';
 import { setSoundEnabled } from './lib/sound';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
+import { useCelebrations } from './state/celebrations';
 import { useProfile, useSettings } from './state/hooks';
+import { useLogSheet } from './state/ui';
 import { BottomNav } from './ui/BottomNav';
 import { Toaster } from './ui/Toaster';
 import { ConfirmHost } from './ui/confirm';
+
+/** Animation features load after first paint, keeping the startup bundle small. */
+const loadMotionFeatures = () => import('./motion-features').then((r) => r.default);
 
 function useApplySettings() {
   const settings = useSettings();
@@ -49,6 +54,7 @@ function useApplySettings() {
 }
 
 function Shell() {
+  const logSheetOpen = useLogSheet((st) => st.open);
   return (
     <>
       <main className="relative z-10 mx-auto min-h-dvh max-w-lg px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-28">
@@ -57,7 +63,9 @@ function Shell() {
         </Suspense>
       </main>
       <BottomNav />
-      <LogSheet />
+      <OnFirstUse when={logSheetOpen}>
+        <LogSheet />
+      </OnFirstUse>
     </>
   );
 }
@@ -67,6 +75,15 @@ function RequireProfile({ children }: { children: React.ReactNode }) {
   if (profile === undefined) return <Splash />;
   if (profile === null) return <Navigate to="/onboarding" replace />;
   return <>{children}</>;
+}
+
+/** Mounts its (lazy) children the first time `when` becomes true, then keeps them mounted. */
+function OnFirstUse({ when, children }: { when: boolean; children: React.ReactNode }) {
+  const [used, setUsed] = useState(false);
+  useEffect(() => {
+    if (when) setUsed(true);
+  }, [when]);
+  return used || when ? <Suspense fallback={null}>{children}</Suspense> : null;
 }
 
 function Splash() {
@@ -83,6 +100,7 @@ function useCustomFruitsSync(): boolean {
 export function App() {
   const settings = useApplySettings();
   const customsReady = useCustomFruitsSync();
+  const hasCelebrations = useCelebrations((st) => st.queue.length > 0);
   const location = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -91,6 +109,7 @@ export function App() {
   if (!customsReady) return <Splash />;
 
   return (
+    <LazyMotion features={loadMotionFeatures}>
     <MotionConfig reducedMotion={settings.reducedMotion === 'on' ? 'always' : settings.reducedMotion === 'off' ? 'never' : 'user'}>
       <Routes>
         <Route
@@ -119,9 +138,12 @@ export function App() {
         </Route>
       </Routes>
       <Toaster />
-      <CelebrationLayer />
+      <OnFirstUse when={hasCelebrations}>
+        <CelebrationLayer />
+      </OnFirstUse>
       <ConfirmHost />
       <UpdatePrompt />
     </MotionConfig>
+    </LazyMotion>
   );
 }

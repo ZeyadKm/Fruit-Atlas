@@ -28,6 +28,7 @@ Open the printed URL on your phone (same Wi-Fi) or in a browser's mobile view.
 | `npm test` | Unit tests (Vitest) |
 | `npm run e2e` | End-to-end tests (Playwright, phone viewport; run `npm run build` first) |
 | `npm run typecheck` | TypeScript only |
+| `npm run lighthouse` | Lighthouse mobile audit of the running preview (start `npm run preview` first) |
 
 ## Project layout
 
@@ -35,9 +36,10 @@ Open the printed URL on your phone (same Wi-Fi) or in a browser's mobile view.
 src/
   catalog/     fruit data (130 fruits), types, schema, search
   art/         procedural SVG fruit illustrations
-  db/          Dexie (IndexedDB) schema and log operations
-  state/       derived data (discoveries, quick-picks) and hooks
-  features/    onboarding, today, log sheet, atlas, history, me
+  engine/      pure game engine: XP, levels, badges, streaks, goals, coverage, suggestions, stats
+  db/          Dexie (IndexedDB) schema, log operations, backup export/import
+  state/       hooks, game state bridge, post-log actions and celebrations
+  features/    onboarding, today, log sheet, atlas, fruit pages, badges, progress, history, me
   ui/          shared components and design tokens
   pwa/         install + update handling
 e2e/           Playwright tests
@@ -46,4 +48,4 @@ e2e/           Playwright tests
 
 ## Product docs
 
-Start with `.planning/PROJECT.md`, then `.planning/PRD.md`, `.planning/EPICS.md` and `.planning/ROADMAP.md`.
+Start with `.planning/PROJECT.md`, then `.planning/PRD.md`, `.planning/EPICS.md` and `.planning/ROADMAP.md`. Each phase's decisions and verification are in `.planning/phases/`. Game rules are tuned in `src/engine/economy.ts`.

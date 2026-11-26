@@ -10,7 +10,8 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test --trace off"
+    "e2e": "playwright test --trace off",
+    "lighthouse": "npx -y lighthouse@13.6.0 http://localhost:4173/onboarding --form-factor=mobile --only-categories=performance,accessibility,best-practices --chrome-flags='--headless=new --no-sandbox' --view"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.0",

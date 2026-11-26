@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { useState } from 'react';
 import { RARITY_LABELS } from '../../catalog/types';
 import { FORM_LABELS, FORMS } from '../../db/db';
@@ -32,7 +32,7 @@ export function XpBar({ level }: { level: LevelInfo }) {
           <span className="sr-only">(How XP works)</span>
         </div>
         <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-surface-2">
-          <motion.div
+          <m.div
             className="h-full rounded-full bg-[linear-gradient(90deg,var(--gold),var(--primary))]"
             initial={false}
             animate={{ width: `${Math.max(pct, 3)}%` }}

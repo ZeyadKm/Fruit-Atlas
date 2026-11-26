@@ -83,6 +83,8 @@ export function parseBackup(text: string): ParseResult {
 }
 
 export interface ImportPreview {
+  /** Level the backup's log implies (computed by the caller with the engine). */
+  level?: number;
   logs: number;
   newLogs: number;
   fruits: number;

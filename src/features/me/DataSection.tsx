@@ -1,9 +1,14 @@
 import { useRef, useState } from 'react';
-import { applyImport, backupFileName, createBackup, parseBackup, previewImport, resetAll, type Backup, type ImportPreview } from '../../db/backup';
+import type { Backup, ImportPreview } from '../../db/backup';
+
+const backupModule = () => import('../../db/backup');
+import { deriveGameState } from '../../engine';
+import { buildInput } from '../../state/game';
 import { Sheet } from '../../ui/Sheet';
 import { toast } from '../../ui/toast';
 
 async function exportData() {
+  const { backupFileName, createBackup } = await backupModule();
   const backup = await createBackup();
   const name = backupFileName();
   const blob = new Blob([JSON.stringify(backup, null, 1)], { type: 'application/json' });
@@ -34,17 +39,26 @@ export function DataSection() {
 
   async function onFile(f: File | undefined) {
     if (!f) return;
+    const { parseBackup, previewImport } = await backupModule();
     const parsed = parseBackup(await f.text());
     if (fileRef.current) fileRef.current.value = '';
     if (!parsed.ok) {
       toast({ title: 'Couldn’t import', body: parsed.error, duration: 6000 });
       return;
     }
-    setPending({ backup: parsed.backup, preview: await previewImport(parsed.backup) });
+    const preview = await previewImport(parsed.backup);
+    try {
+      const b = parsed.backup;
+      preview.level = deriveGameState(buildInput(b.logs, b.profile, b.customFruits)).level.level;
+    } catch {
+      /* preview without a level */
+    }
+    setPending({ backup: parsed.backup, preview });
   }
 
   async function confirm(mode: 'replace' | 'merge') {
     if (!pending) return;
+    const { applyImport } = await backupModule();
     await applyImport(pending.backup, mode);
     setPending(null);
     toast({ title: 'Backup restored', body: mode === 'replace' ? 'Your Atlas now matches the backup.' : `${pending.preview.newLogs} entries added.` });
@@ -71,7 +85,12 @@ export function DataSection() {
           <div className="px-4 pt-3 pb-2">
             <h2 className="font-display text-xl font-semibold">Restore this backup?</h2>
             <ul className="mt-3 space-y-1 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
-              {pending.preview.nickname && <li>Belongs to <b>{pending.preview.nickname}</b></li>}
+              {pending.preview.nickname && (
+                <li>
+                  Belongs to <b>{pending.preview.nickname}</b>
+                  {pending.preview.level ? <> · Level {pending.preview.level}</> : null}
+                </li>
+              )}
               <li>
                 <b>{pending.preview.logs}</b> logged servings entries, <b>{pending.preview.fruits}</b> different fruits
               </li>
@@ -118,6 +137,7 @@ function ResetConfirm({ onCancel }: { onCancel: () => void }) {
         type="button"
         disabled={!ready}
         onClick={async () => {
+          const { resetAll } = await backupModule();
           await resetAll();
           location.assign('/onboarding');
         }}

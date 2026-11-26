@@ -5,6 +5,7 @@ import { diffStates, revocations, TIER_LABELS, type CelebrationEvent, type GameS
 import { dayChipLabel } from '../lib/day';
 import { haptic } from '../lib/haptics';
 import { playSound } from '../lib/sound';
+import { isIOS, useInstall } from '../pwa/install';
 import { confirm } from '../ui/confirm';
 import { toast } from '../ui/toast';
 import { celebrate, type Celebration } from './celebrations';
@@ -92,9 +93,22 @@ export async function logFruit(input: NewLog): Promise<void> {
   }
   present(events, after.state, xp);
 
+  // After the very first real log, invite the user to install (once).
+  const firstRealLog = !before.logs.some((l) => l.source === 'log' && l.servings > 0);
+  const install = useInstall.getState();
+  if (firstRealLog && !install.installed && !settings?.seenTips?.includes('install')) {
+    await updateSettings({ seenTips: [...(settings?.seenTips ?? []), 'install'] });
+    if (install.deferred) {
+      toast({ title: 'Keep your Atlas one tap away', body: 'Install Fruits Atlas on your home screen. It works offline.', duration: 9000, action: { label: 'Install', run: () => void install.install() } });
+    } else if (isIOS()) {
+      toast({ title: 'Keep your Atlas one tap away', body: 'In Safari, tap Share, then “Add to Home Screen”.', duration: 9000 });
+    }
+  }
+
   // One-time, kind tip about juice (no shaming): whole fruit keeps the fiber.
   if (input.form === 'juice' && !settings?.seenTips?.includes('juice')) {
-    await updateSettings({ seenTips: [...(settings?.seenTips ?? []), 'juice'] });
+    const latest = await db.settings.get('app');
+    await updateSettings({ seenTips: [...(latest?.seenTips ?? []), 'juice'] });
     toast({ title: 'Juice still counts! 🧃', body: 'Whole fruit keeps the fiber, so it earns a bit more XP.', duration: 6000 });
   }
 }
