@@ -20,7 +20,7 @@ Requirements are sorted into **11 categories** (see `research/FEATURES.md`). Eac
 - [x] **ONBD-01** (M): User can finish onboarding (nickname, avatar, hemisphere) in under 60 seconds, with every step skippable
 - [x] **ONBD-02** (M): User can backfill fruits they've eaten before from a visual picker, so their Atlas doesn't start empty
 - [x] **ONBD-03** (S): User can maintain an avoid list (allergies or dislikes). Fruits on it are hidden from suggestions and excluded from completion totals
-- [ ] **ONBD-04** (S): User can set and change a daily fruit goal (1–7 servings, default 3)
+- [x] **ONBD-04** (S): User can set and change a daily fruit goal (1–7 servings, default 3)
 
 ### Fruit Catalog Content (DATA) — Epic E3
 
@@ -49,45 +49,45 @@ Requirements are sorted into **11 categories** (see `research/FEATURES.md`). Eac
 
 ### Experience & Levels (XP) — Epic E6
 
-- [ ] **XP-01** (M): User earns base XP for each logged serving, as defined in PRD §7
-- [ ] **XP-02** (M): User earns a First Discovery bonus scaled by rarity the first time they log a fruit
-- [ ] **XP-03** (M): User earns less XP for repeat servings of the same fruit on the same day, capped per fruit per day (variety beats volume)
-- [ ] **XP-04** (S): User earns a variety bonus for 3 and for 5 distinct fruits in a single day
-- [ ] **XP-05** (M): User always sees an XP bar showing level, rank and progress to the next level
-- [ ] **XP-06** (M): User sees a level-up celebration showing the new level and, at rank thresholds, the new rank name
-- [ ] **XP-07** (M): User's XP, level and discoveries recalculate correctly after any edit, delete, backdate or import
-- [ ] **XP-08** (S): User sees a "+XP" breakdown (base, discovery, variety) right after each log
+- [x] **XP-01** (M): User earns base XP for each logged serving, as defined in PRD §7
+- [x] **XP-02** (M): User earns a First Discovery bonus scaled by rarity the first time they log a fruit
+- [x] **XP-03** (M): User earns less XP for repeat servings of the same fruit on the same day, capped per fruit per day (variety beats volume)
+- [x] **XP-04** (S): User earns a variety bonus for 3 and for 5 distinct fruits in a single day
+- [x] **XP-05** (M): User always sees an XP bar showing level, rank and progress to the next level
+- [x] **XP-06** (M): User sees a level-up celebration showing the new level and, at rank thresholds, the new rank name
+- [x] **XP-07** (M): User's XP, level and discoveries recalculate correctly after any edit, delete, backdate or import
+- [x] **XP-08** (S): User sees a "+XP" breakdown (base, discovery, variety) right after each log
 
 ### Achievements (ACHV) — Epic E7
 
-- [ ] **ACHV-01** (M): User can earn ≥30 achievements across 6 tracks: Explorer (distinct fruits), Rainbow (color families), Globetrotter (regions), Seasonal (in-season fruits), Collector (rarity), Consistency (streaks and days logged)
-- [ ] **ACHV-02** (S): User can progress through Bronze, Silver and Gold tiers on tiered achievements
-- [ ] **ACHV-03** (M): User sees an achievement gallery where locked achievements show progress (for example "7/10") and a hint
-- [ ] **ACHV-04** (M): User sees an unlock celebration and receives the achievement's XP reward
-- [ ] **ACHV-05** (C): User can discover secret achievements (for example "Surprise, it's a fruit!" for tomato or avocado) that are revealed only on unlock
-- [ ] **ACHV-06** (S): User is warned before a delete or edit would revoke an earned achievement
+- [x] **ACHV-01** (M): User can earn ≥30 achievements across 6 tracks: Explorer (distinct fruits), Rainbow (color families), Globetrotter (regions), Seasonal (in-season fruits), Collector (rarity), Consistency (streaks and days logged)
+- [x] **ACHV-02** (S): User can progress through Bronze, Silver and Gold tiers on tiered achievements
+- [x] **ACHV-03** (M): User sees an achievement gallery where locked achievements show progress (for example "7/10") and a hint
+- [x] **ACHV-04** (M): User sees an unlock celebration and receives the achievement's XP reward
+- [x] **ACHV-05** (C): User can discover secret achievements (for example "Surprise, it's a fruit!" for tomato or avocado) that are revealed only on unlock
+- [x] **ACHV-06** (S): User is warned before a delete or edit would revoke an earned achievement
 
 ### Habits & Streaks (HABT) — Epic E8
 
-- [ ] **HABT-01** (M): User sees a daily goal ring on the Today screen that fills toward their daily goal
-- [ ] **HABT-02** (M): User builds a day streak by logging ≥1 fruit per local calendar day
-- [ ] **HABT-03** (S): User earns streak freezes (1 per 7 consecutive days, max 2 banked) that are spent automatically on a missed day
-- [ ] **HABT-04** (S): User sees an in-app weekly recap on the first open of each week (fruits eaten, new discoveries, XP gained, colors covered)
+- [x] **HABT-01** (M): User sees a daily goal ring on the Today screen that fills toward their daily goal
+- [x] **HABT-02** (M): User builds a day streak by logging ≥1 fruit per local calendar day
+- [x] **HABT-03** (S): User earns streak freezes (1 per 7 consecutive days, max 2 banked) that are spent automatically on a missed day
+- [x] **HABT-04** (S): User sees an in-app weekly recap on the first open of each week (fruits eaten, new discoveries, XP gained, colors covered)
 
 ### Wellbeing (WELL) — cross-cutting, stories in Epics E6 & E8
 
-- [ ] **WELL-01** (M): User never loses XP, levels or achievements by missing days
-- [ ] **WELL-02** (S): User earns slightly less XP for juice, smoothie, dried and cooked forms, with friendly copy (no shaming)
-- [ ] **WELL-03** (S): User can turn on vacation mode, which pauses their streak for a chosen date range
+- [x] **WELL-01** (M): User never loses XP, levels or achievements by missing days
+- [x] **WELL-02** (S): User earns slightly less XP for juice, smoothie, dried and cooked forms, with friendly copy (no shaming)
+- [x] **WELL-03** (S): User can turn on vacation mode, which pauses their streak for a chosen date range
 
 ### Progress & Insights (PROG) — Epic E9
 
-- [ ] **PROG-01** (M): User sees a "Done vs. To Discover" dashboard: discovered count, remaining per category, and the 3 achievements closest to unlocking
-- [ ] **PROG-02** (S): User sees a rainbow wheel of the color families they've eaten this week
-- [ ] **PROG-03** (S): User sees a calendar heatmap of their logging history
-- [ ] **PROG-04** (M): User gets 3–5 "Try Next" suggestions ranked by in-season fit, the next rarity tier and the nearest achievement unlock, excluding the avoid list
-- [ ] **PROG-05** (S): User sees region coverage (fruits discovered per origin region)
-- [ ] **PROG-06** (C): User sees personal stats: total servings, top fruits and highest-rated fruits
+- [x] **PROG-01** (M): User sees a "Done vs. To Discover" dashboard: discovered count, remaining per category, and the 3 achievements closest to unlocking
+- [x] **PROG-02** (S): User sees a rainbow wheel of the color families they've eaten this week
+- [x] **PROG-03** (S): User sees a calendar heatmap of their logging history
+- [x] **PROG-04** (M): User gets 3–5 "Try Next" suggestions ranked by in-season fit, the next rarity tier and the nearest achievement unlock, excluding the avoid list
+- [x] **PROG-05** (S): User sees region coverage (fruits discovered per origin region)
+- [x] **PROG-06** (C): User sees personal stats: total servings, top fruits and highest-rated fruits
 
 ### Delight & Accessibility (FEEL) — Epic E10
 
@@ -174,34 +174,34 @@ A requirement is **Complete** when:
 | DATA-04 | Phase 2 | Complete |
 | ONBD-03 | Phase 2 | Complete |
 | LOG-06 | Phase 2 | Complete |
-| XP-01 | Phase 3 | Pending |
-| XP-02 | Phase 3 | Pending |
-| XP-03 | Phase 3 | Pending |
-| XP-04 | Phase 3 | Pending |
-| XP-05 | Phase 3 | Pending |
-| XP-06 | Phase 3 | Pending |
-| XP-07 | Phase 3 | Pending |
-| XP-08 | Phase 3 | Pending |
-| WELL-02 | Phase 3 | Pending |
-| ACHV-01 | Phase 4 | Pending |
-| ACHV-02 | Phase 4 | Pending |
-| ACHV-03 | Phase 4 | Pending |
-| ACHV-04 | Phase 4 | Pending |
-| ACHV-05 | Phase 4 | Pending |
-| ACHV-06 | Phase 4 | Pending |
-| HABT-01 | Phase 5 | Pending |
-| HABT-02 | Phase 5 | Pending |
-| HABT-03 | Phase 5 | Pending |
-| HABT-04 | Phase 5 | Pending |
-| ONBD-04 | Phase 5 | Pending |
-| WELL-01 | Phase 5 | Pending |
-| WELL-03 | Phase 5 | Pending |
-| PROG-01 | Phase 6 | Pending |
-| PROG-02 | Phase 6 | Pending |
-| PROG-03 | Phase 6 | Pending |
-| PROG-04 | Phase 6 | Pending |
-| PROG-05 | Phase 6 | Pending |
-| PROG-06 | Phase 6 | Pending |
+| XP-01 | Phase 3 | Complete |
+| XP-02 | Phase 3 | Complete |
+| XP-03 | Phase 3 | Complete |
+| XP-04 | Phase 3 | Complete |
+| XP-05 | Phase 3 | Complete |
+| XP-06 | Phase 3 | Complete |
+| XP-07 | Phase 3 | Complete |
+| XP-08 | Phase 3 | Complete |
+| WELL-02 | Phase 3 | Complete |
+| ACHV-01 | Phase 4 | Complete |
+| ACHV-02 | Phase 4 | Complete |
+| ACHV-03 | Phase 4 | Complete |
+| ACHV-04 | Phase 4 | Complete |
+| ACHV-05 | Phase 4 | Complete |
+| ACHV-06 | Phase 4 | Complete |
+| HABT-01 | Phase 5 | Complete |
+| HABT-02 | Phase 5 | Complete |
+| HABT-03 | Phase 5 | Complete |
+| HABT-04 | Phase 5 | Complete |
+| ONBD-04 | Phase 5 | Complete |
+| WELL-01 | Phase 5 | Complete |
+| WELL-03 | Phase 5 | Complete |
+| PROG-01 | Phase 6 | Complete |
+| PROG-02 | Phase 6 | Complete |
+| PROG-03 | Phase 6 | Complete |
+| PROG-04 | Phase 6 | Complete |
+| PROG-05 | Phase 6 | Complete |
+| PROG-06 | Phase 6 | Complete |
 | PLAT-03 | Phase 7 | Pending |
 | PLAT-04 | Phase 7 | Pending |
 | PLAT-05 | Phase 7 | Pending |
@@ -217,4 +217,4 @@ A requirement is **Complete** when:
 
 ---
 *Requirements defined: 2026-11-26*
-*Last updated: 2026-11-26 after Phase 2*
+*Last updated: 2026-11-26 after Phase 6*

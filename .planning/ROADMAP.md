@@ -12,10 +12,10 @@ Seven vertical-MVP phases. Each one ships a usable slice that can be tested on a
 
 - [x] **Phase 1: First Bite** - PWA shell, design system, catalog, onboarding with backfill, 3-tap logging
 - [x] **Phase 2: The Atlas** - Collectible card grid, silhouettes, category filters, fruit detail, discovery reveal
-- [ ] **Phase 3: Experience & Levels** - Variety-weighted XP engine, XP bar, ranks, level-up celebrations
-- [ ] **Phase 4: Achievements** - 30+ tiered badges across 6 tracks, gallery with progress, unlock celebrations
-- [ ] **Phase 5: Habits & Streaks** - Daily goal ring, forgiving streaks with freezes, vacation mode, weekly recap
-- [ ] **Phase 6: Progress & Insights** - Done vs. To Discover dashboard, rainbow wheel, regions, heatmap, Try Next
+- [x] **Phase 3: Experience & Levels** - Variety-weighted XP engine, XP bar, ranks, level-up celebrations
+- [x] **Phase 4: Achievements** - 30+ tiered badges across 6 tracks, gallery with progress, unlock celebrations
+- [x] **Phase 5: Habits & Streaks** - Daily goal ring, forgiving streaks with freezes, vacation mode, weekly recap
+- [x] **Phase 6: Progress & Insights** - Done vs. To Discover dashboard, rainbow wheel, regions, heatmap, Try Next
 - [ ] **Phase 7: Launch Polish** - Export/import/reset, motion and haptics spec, WCAG AA, performance, sounds
 
 ## Phase Details
@@ -74,9 +74,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: Engine: xp.ts + levels.ts + derive.ts (pure), economy config, table/property/simulation tests
-- [ ] 03-02: State diff → celebration events; level-up overlay; merge rules
-- [ ] 03-03: XP bar header, +XP breakdown toast, "How XP works" explainer, form-multiplier tip copy
+- [x] 03-01: Engine: xp.ts + levels.ts + derive.ts (pure), economy config, table/property/simulation tests
+- [x] 03-02: State diff → celebration events; level-up overlay; merge rules
+- [x] 03-03: XP bar header, +XP breakdown toast, "How XP works" explainer, form-multiplier tip copy
 
 ### Phase 4: Achievements
 **Goal**: The user chases 30+ achievements across Explorer, Rainbow, Globetrotter, Seasonal, Collector and Consistency tracks (plus secrets), with visible progress and rewarding unlocks.
@@ -92,8 +92,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 04-01: Achievement definitions as data + evaluators + counters; unit tests per badge; revocation detection
-- [ ] 04-02: Badges gallery, closest-to-unlock row, unlock toasts/overlays in the celebration queue
+- [x] 04-01: Achievement definitions as data + evaluators + counters; unit tests per badge; revocation detection
+- [x] 04-02: Badges gallery, closest-to-unlock row, unlock toasts/overlays in the celebration queue
 **Milestone**: Closed beta (about 20 users) after this phase
 
 ### Phase 5: Habits & Streaks
@@ -111,8 +111,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 05-01: Engine: streaks.ts (freezes, vacation), goal tracking; time-zone/DST tests; Consistency badges wired to real streaks
-- [ ] 05-02: Goal ring, streak UI, freeze notice, vacation settings, weekly recap card + archive, daily goal prompt
+- [x] 05-01: Engine: streaks.ts (freezes, vacation), goal tracking; time-zone/DST tests; Consistency badges wired to real streaks
+- [x] 05-02: Goal ring, streak UI, freeze notice, vacation settings, weekly recap card + archive, daily goal prompt
 
 ### Phase 6: Progress & Insights
 **Goal**: The user always knows what they've done, what's left, and which fruit to try next.
@@ -128,8 +128,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 06-01: Engine: suggestions.ts (ranking + reasons), stats; tests incl. avoid-list exclusion and hemisphere seasons
-- [ ] 06-02: Progress screen: dashboard, rainbow wheel, region board, heatmap, stats; Try Next card on Today
+- [x] 06-01: Engine: suggestions.ts (ranking + reasons), stats; tests incl. avoid-list exclusion and hemisphere seasons
+- [x] 06-02: Progress screen: dashboard, rainbow wheel, region board, heatmap, stats; Try Next card on Today
 
 ### Phase 7: Launch Polish
 **Goal**: The app is public-launch ready: users own their data, everyone can use it, and it feels premium and fast.
@@ -159,8 +159,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 |-------|----------------|--------|-----------|
 | 1. First Bite | 4/4 | Complete | 2026-11-26 |
 | 2. The Atlas | 3/3 | Complete | 2026-11-26 |
-| 3. Experience & Levels | 0/3 | Not started | - |
-| 4. Achievements | 0/2 | Not started | - |
-| 5. Habits & Streaks | 0/2 | Not started | - |
-| 6. Progress & Insights | 0/2 | Not started | - |
+| 3. Experience & Levels | 3/3 | Complete | 2026-11-26 |
+| 4. Achievements | 2/2 | Complete | 2026-11-26 |
+| 5. Habits & Streaks | 2/2 | Complete | 2026-11-26 |
+| 6. Progress & Insights | 2/2 | Complete | 2026-11-26 |
 | 7. Launch Polish | 0/3 | Not started | - |
