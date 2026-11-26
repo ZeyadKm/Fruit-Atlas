@@ -15,18 +15,18 @@
   --primary: #c63f24;
   --primary-ink: #ffffff;
   --primary-soft: #fbe1d8;
-  --leaf: #2f7d4f;
+  --leaf: #23663c;
   --leaf-soft: #dcefdf;
-  --gold: #b97a00;
+  --gold: #8a5a00;
   --gold-soft: #fbedc9;
   --silhouette: #d9ccb6;
   --silhouette-2: #cbbca3;
   --shadow: 0 1px 2px rgb(60 40 20 / 0.06), 0 6px 18px rgb(60 40 20 / 0.08);
-  --rar-common: #8a7f75;
-  --rar-uncommon: #2f8a4e;
-  --rar-rare: #2f6fc4;
-  --rar-exotic: #8a4fd6;
-  --rar-legendary: #c48a0a;
+  --rar-common: #6f655c;
+  --rar-uncommon: #2a7a45;
+  --rar-rare: #2a64b0;
+  --rar-exotic: #7a42c4;
+  --rar-legendary: #8a6100;
 }
 
 :root[data-theme='dark'] {

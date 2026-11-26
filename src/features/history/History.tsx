@@ -38,7 +38,8 @@ export function History() {
                     if (!f) return null;
                     return (
                       <li key={l.id} className={i ? 'border-t border-line' : ''}>
-                        <button type="button" onClick={() => openEdit(l)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left" aria-label={`Edit ${f.name}, ${dayHeading(day)}`}>
+                        <button type="button" onClick={() => openEdit(l)} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left">
+                          <span className="sr-only">Edit</span>
                           <div className="size-10 shrink-0">
                             <FruitArt art={f.art} />
                           </div>

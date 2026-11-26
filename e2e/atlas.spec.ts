@@ -6,13 +6,13 @@ test('filter the Atlas by family, see per-category progress, and keep it after r
   await onboard(page, ['Orange', 'Lemon', 'Banana']);
   await page.getByRole('link', { name: 'Atlas', exact: true }).click();
   await page.getByRole('button', { name: /^Filter/ }).click();
-  const citrus = page.getByRole('button', { name: /^Citrus, 2 of \d+ discovered/ });
+  const citrus = page.getByRole('button', { name: /^Citrus 2\/\d+ discovered/ });
   await expect(citrus).toBeVisible();
   await citrus.click();
   await page.getByRole('button', { name: /^Show \d+ fruits?$/ }).click();
   await expect(page.getByRole('button', { name: 'Remove filter Citrus' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Banana/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^Orange, common, discovered/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Orange \(common, discovered\)/ })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Remove filter Citrus' })).toBeVisible();
   await page.getByRole('button', { name: 'Remove filter Citrus' }).click();
@@ -37,7 +37,7 @@ test('searching the Atlas reveals a name but keeps the silhouette', async ({ pag
   await onboard(page);
   await page.getByRole('link', { name: 'Atlas', exact: true }).click();
   await page.getByLabel('Search the Atlas').fill('durian');
-  await page.getByRole('button', { name: /^Durian, / }).click();
+  await page.getByRole('button', { name: /^Durian \(not discovered yet\)/ }).click();
   await expect(page.getByRole('heading', { name: 'Durian', level: 1 })).toBeVisible();
   await expect(page.getByText('Not discovered yet')).toBeVisible();
 });

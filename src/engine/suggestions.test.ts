@@ -71,7 +71,7 @@ describe('tryNext', () => {
   it('+1 for a rarity one step above the most common discovered rarity', () => {
     const out = run([backfill('apple', '2026-01-01'), backfill('banana', '2026-01-01')], { today: '2026-04-10' }, 20);
     const by = Object.fromEntries(out.map((s) => [s.fruitId, s]));
-    expect(by.date!.reasons).toContain('A Uncommon find');
+    expect(by.date!.reasons).toContain('An Uncommon find');
     expect(by.date!.score).toBe(1);
     expect(by.guava!.score).toBe(0);
   });
@@ -81,7 +81,7 @@ describe('tryNext', () => {
     expect(out[0]).toEqual({
       fruitId: 'cherry',
       score: 4 + 3 + 2 + 1,
-      reasons: ['On your Try Next list', 'In season now', '+1 toward Red Collector', 'A Uncommon find'],
+      reasons: ['On your Try Next list', 'In season now', '+1 toward Red Collector', 'An Uncommon find'],
     });
   });
 });

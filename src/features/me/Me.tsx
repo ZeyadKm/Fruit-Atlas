@@ -1,12 +1,18 @@
 import { useMemo, useState } from 'react';
 import { FruitArt } from '../../art/FruitArt';
-import { CATALOG, CATALOG_SIZE, getFruit } from '../../catalog';
+import { Link } from 'react-router';
+import { CATALOG, getFruit } from '../../catalog';
 import { searchFruits } from '../../catalog/search';
-import { setAvoid } from '../../db/logs';
+import { setAvoid, setDailyGoal, setVacation } from '../../db/logs';
+import { DEFAULT_DAILY_GOAL } from '../../engine';
+import { addDays, dayHeading } from '../../lib/day';
+import { formatServings } from '../../state/actions';
+import { useGame } from '../../state/game';
+import { pastRecaps, RecapView, weekRangeLabel } from '../recap/Recap';
 import { Sheet } from '../../ui/Sheet';
+import { DataSection } from './DataSection';
 import { db, type Hemisphere, type ThemePref } from '../../db/db';
 import { isIOS, useInstall } from '../../pwa/install';
-import { discoveredIds } from '../../state/derive';
 import { updateSettings, useLogs, useProfile, useSettings } from '../../state/hooks';
 import { AVATARS } from '../onboarding/Onboarding';
 
@@ -17,9 +23,14 @@ export function Me() {
   const { deferred, installed, install } = useInstall();
   const [editing, setEditing] = useState(false);
   const [avoidOpen, setAvoidOpen] = useState(false);
-  if (!profile || !logs) return null;
+  const [recapsOpen, setRecapsOpen] = useState(false);
+  const game = useGame();
+  if (!profile || !logs || !game) return null;
+  const { state, input } = game;
   const avatar = getFruit(profile.avatar);
-  const servings = logs.reduce((n, l) => n + (l.source === 'log' ? l.servings : 0), 0);
+  const goal = state.goal.today.goal;
+  const today = input.today;
+  const vacation = (profile.vacations ?? []).find((v) => v.end >= today);
 
   return (
     <div className="space-y-6 pb-4">
@@ -28,10 +39,19 @@ export function Me() {
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-3xl font-semibold">{profile.nickname}</h1>
           <p className="text-ink-2">
-            {discoveredIds(logs).size} of {CATALOG_SIZE} fruits · {servings} servings logged
+            {state.level.rank.emoji} Level {state.level.level} {state.level.rank.name} · {state.level.totalXp} XP
+          </p>
+          <p className="text-sm text-ink-2">
+            {state.coverage.overall.discovered} of {state.coverage.overall.total} fruits · {formatServings(state.stats.totalServings)} servings
           </p>
         </div>
       </header>
+
+      <Section title="Your journey">
+        <LinkRow to="/progress" label="Your progress" value="Stats & ideas" />
+        <LinkRow to="/history" label="History" value={`${state.stats.daysLogged} fruit days`} />
+        <Row label="Weekly recaps" value="See past weeks" onClick={() => setRecapsOpen(true)} />
+      </Section>
 
       <Section title="Profile">
         {editing ? (
@@ -51,6 +71,40 @@ export function Me() {
       </Section>
 
       <Section title="Preferences">
+        <div className="px-4 py-3">
+          <div className="flex items-baseline justify-between">
+            <span className="font-semibold">Daily goal</span>
+            <span className="text-sm text-ink-2">{goal} serving{goal === 1 ? '' : 's'} a day</span>
+          </div>
+          <div className="mt-2 flex gap-1.5" role="radiogroup" aria-label="Daily goal">
+            {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+              <button key={n} type="button" role="radio" aria-checked={n === goal} aria-label={`${n} a day`} onClick={() => void setDailyGoal(n, today)} className={`grid size-10 place-items-center rounded-full border font-display font-semibold ${n === goal ? 'border-primary bg-primary-soft' : 'border-line bg-bg'}`}>
+                {n}
+              </button>
+            ))}
+          </div>
+          {!(profile.goals?.length) && <p className="mt-1 text-xs text-ink-2">Using the default of {DEFAULT_DAILY_GOAL}. Changes apply from today, so past days keep their goal.</p>}
+        </div>
+        <div className="px-4 py-3">
+          <div className="flex items-baseline justify-between">
+            <span className="font-semibold">Vacation mode 🏖️</span>
+            <span className="text-sm text-ink-2">{vacation ? `Until ${dayHeading(vacation.end)}` : 'Off'}</span>
+          </div>
+          <p className="mt-1 text-sm text-ink-2">Pauses your streak while you’re away. Nothing else changes.</p>
+          {vacation ? (
+            <button type="button" onClick={() => void setVacation(null, today)} className="mt-2 min-h-11 rounded-full border border-line px-4 text-sm font-semibold">
+              End vacation
+            </button>
+          ) : (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[3, 7, 14, 30].map((d) => (
+                <button key={d} type="button" onClick={() => void setVacation({ start: today, end: addDays(today, d - 1) }, today)} className="min-h-11 rounded-full border border-line px-4 text-sm font-semibold">
+                  {d} days
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <Row
           label="Fruits I avoid"
           value={profile.avoid?.length ? `${profile.avoid.length} hidden` : 'None'}
@@ -95,12 +149,32 @@ export function Me() {
               : 'To install: open your browser menu and choose “Install app” or “Add to Home screen”.'}
           </p>
         )}
-        <p className="border-t border-line px-4 py-3 text-sm text-ink-2">
-          {settings.persisted
-            ? 'Your Atlas is stored privately on this device, and the browser has agreed to keep it.'
-            : 'Your Atlas is stored privately on this device. Installing the app helps keep it safe. Backups arrive in a later update.'}
-        </p>
       </Section>
+
+      <Section title="Your data">
+        <p className="px-4 py-3 text-sm text-ink-2">
+          {settings.persisted
+            ? 'Your Atlas is stored privately on this device, and the browser has agreed to keep it. Export a backup now and then to move it to a new phone.'
+            : 'Your Atlas is stored privately on this device. Installing the app and exporting a backup now and then keeps it safe.'}
+        </p>
+        <DataSection />
+      </Section>
+
+      <Sheet open={recapsOpen} onClose={() => setRecapsOpen(false)} label="Weekly recaps">
+        <div className="max-h-[80dvh] overflow-y-auto px-4 pt-3 pb-4">
+          <h2 className="font-display text-xl font-semibold">Weekly recaps</h2>
+          {pastRecaps(state, input).length === 0 ? (
+            <p className="mt-2 text-ink-2">Your first recap arrives after your first full week.</p>
+          ) : (
+            pastRecaps(state, input).map((r) => (
+              <section key={r.weekKey} className="mt-4 rounded-3xl border border-line p-4">
+                <h3 className="mb-2 font-display font-semibold">{weekRangeLabel(r)}</h3>
+                <RecapView recap={r} />
+              </section>
+            ))
+          )}
+        </div>
+      </Sheet>
 
       <Sheet open={avoidOpen} onClose={() => setAvoidOpen(false)} label="Fruits I avoid">
         <AvoidEditor avoid={profile.avoid ?? []} />
@@ -177,6 +251,15 @@ function ProfileEditor({ nickname, avatar, onDone }: { nickname: string; avatar:
         Save
       </button>
     </div>
+  );
+}
+
+function LinkRow({ to, label, value }: { to: string; label: string; value: string }) {
+  return (
+    <Link to={to} className="flex min-h-14 w-full items-center justify-between px-4">
+      <span className="font-semibold">{label}</span>
+      <span className="text-ink-2">{value} ›</span>
+    </Link>
   );
 }
 

@@ -80,7 +80,7 @@ export function tryNext(state: GameState, input: EngineInput, max = 5): Suggesti
     }
     if (stepUp && f.rarity === stepUp) {
       score += SUGGESTION_SCORES.rarityStep;
-      reasons.push(`A ${RARITY_LABELS[stepUp]} find`);
+      reasons.push(`${/^[AEIOU]/.test(RARITY_LABELS[stepUp]) ? 'An' : 'A'} ${RARITY_LABELS[stepUp]} find`);
     }
     if (reasons.length === 0) reasons.push('Popular and easy to find');
     scored.push({ fruitId: f.id, score, reasons, popularity: f.popularity });

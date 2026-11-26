@@ -53,7 +53,8 @@ test('servings, form and backdating are saved', async ({ page }) => {
   await page.getByRole('radio', { name: 'Yesterday' }).click();
   await page.getByRole('button', { name: 'Add Kiwi' }).click();
   await expect(page.getByText('Nothing logged yet today')).toBeVisible();
-  await page.getByRole('link', { name: 'History' }).click();
+  await page.getByRole('link', { name: 'Me', exact: true }).click();
+  await page.getByRole('link', { name: /^History/ }).click();
   const day = page.getByRole('region', { name: 'Yesterday' });
   await expect(day).toContainText('Kiwi');
   await expect(day).toContainText('½ · smoothie');
@@ -106,8 +107,8 @@ test('Atlas separates collected cards from ones still to discover', async ({ pag
   await onboard(page, ['Banana', 'Apple']);
   await page.getByRole('link', { name: 'Atlas', exact: true }).click();
   await page.getByRole('tab', { name: 'Collected' }).click();
-  await expect(page.getByRole('button', { name: /discovered$/ })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /, discovered\)$/ })).toHaveCount(2);
   await page.getByRole('tab', { name: 'To discover' }).click();
   await expect(page.getByRole('button', { name: /^Undiscovered fruit/ }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /discovered$/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /, discovered\)$/ })).toHaveCount(0);
 });

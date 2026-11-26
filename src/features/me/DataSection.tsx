@@ -1,0 +1,133 @@
+import { useRef, useState } from 'react';
+import { applyImport, backupFileName, createBackup, parseBackup, previewImport, resetAll, type Backup, type ImportPreview } from '../../db/backup';
+import { Sheet } from '../../ui/Sheet';
+import { toast } from '../../ui/toast';
+
+async function exportData() {
+  const backup = await createBackup();
+  const name = backupFileName();
+  const blob = new Blob([JSON.stringify(backup, null, 1)], { type: 'application/json' });
+  const file = new File([blob], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Fruits Atlas backup' });
+      return;
+    }
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast({ title: 'Backup saved', body: name });
+}
+
+export function DataSection() {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [pending, setPending] = useState<{ backup: Backup; preview: ImportPreview } | null>(null);
+  const [resetOpen, setResetOpen] = useState(false);
+
+  async function onFile(f: File | undefined) {
+    if (!f) return;
+    const parsed = parseBackup(await f.text());
+    if (fileRef.current) fileRef.current.value = '';
+    if (!parsed.ok) {
+      toast({ title: 'Couldn’t import', body: parsed.error, duration: 6000 });
+      return;
+    }
+    setPending({ backup: parsed.backup, preview: await previewImport(parsed.backup) });
+  }
+
+  async function confirm(mode: 'replace' | 'merge') {
+    if (!pending) return;
+    await applyImport(pending.backup, mode);
+    setPending(null);
+    toast({ title: 'Backup restored', body: mode === 'replace' ? 'Your Atlas now matches the backup.' : `${pending.preview.newLogs} entries added.` });
+  }
+
+  return (
+    <>
+      <button type="button" onClick={() => void exportData()} className="flex min-h-14 w-full items-center justify-between px-4 text-left">
+        <span className="font-semibold">Export a backup</span>
+        <span className="text-ink-2">JSON file</span>
+      </button>
+      <button type="button" onClick={() => fileRef.current?.click()} className="flex min-h-14 w-full items-center justify-between px-4 text-left">
+        <span className="font-semibold">Restore from a backup</span>
+        <span className="text-ink-2">Import</span>
+      </button>
+      <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" aria-label="Backup file" onChange={(e) => void onFile(e.target.files?.[0])} />
+      <button type="button" onClick={() => setResetOpen(true)} className="flex min-h-14 w-full items-center justify-between px-4 text-left">
+        <span className="font-semibold">Start over</span>
+        <span className="text-ink-2">Erase this device</span>
+      </button>
+
+      <Sheet open={!!pending} onClose={() => setPending(null)} label="Restore backup">
+        {pending && (
+          <div className="px-4 pt-3 pb-2">
+            <h2 className="font-display text-xl font-semibold">Restore this backup?</h2>
+            <ul className="mt-3 space-y-1 rounded-2xl bg-surface-2 px-4 py-3 text-sm">
+              {pending.preview.nickname && <li>Belongs to <b>{pending.preview.nickname}</b></li>}
+              <li>
+                <b>{pending.preview.logs}</b> logged servings entries, <b>{pending.preview.fruits}</b> different fruits
+              </li>
+              <li>Saved {new Date(pending.preview.exportedAt).toLocaleDateString()}</li>
+              <li>{pending.preview.newLogs} entries aren’t on this device yet</li>
+            </ul>
+            <div className="mt-4 space-y-2">
+              <button type="button" onClick={() => void confirm('merge')} className="min-h-14 w-full rounded-2xl bg-primary font-display text-lg font-semibold text-primary-ink">
+                Merge with this device
+              </button>
+              <button type="button" onClick={() => void confirm('replace')} className="min-h-12 w-full rounded-2xl border-2 border-line font-display font-semibold">
+                Replace everything on this device
+              </button>
+              <button type="button" onClick={() => setPending(null)} className="min-h-11 w-full text-sm font-semibold text-ink-2">
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+      </Sheet>
+
+      <Sheet open={resetOpen} onClose={() => setResetOpen(false)} label="Start over">
+        <ResetConfirm onCancel={() => setResetOpen(false)} />
+      </Sheet>
+    </>
+  );
+}
+
+function ResetConfirm({ onCancel }: { onCancel: () => void }) {
+  const [typed, setTyped] = useState('');
+  const ready = typed.trim().toUpperCase() === 'RESET';
+  return (
+    <div className="px-4 pt-3 pb-2">
+      <h2 className="font-display text-xl font-semibold">Erase everything on this device?</h2>
+      <p className="mt-1 text-ink-2">Your logs, Atlas, badges and settings will be deleted. This can’t be undone.</p>
+      <button type="button" onClick={() => void exportData()} className="mt-4 min-h-12 w-full rounded-2xl border-2 border-line font-display font-semibold">
+        Export a backup first
+      </button>
+      <label className="mt-4 block text-sm font-semibold">
+        Type RESET to confirm
+        <input value={typed} onChange={(e) => setTyped(e.target.value)} autoCapitalize="characters" className="mt-1 min-h-12 w-full rounded-2xl border border-line bg-bg px-4 outline-none focus:border-primary focus-visible:outline-none" />
+      </label>
+      <button
+        type="button"
+        disabled={!ready}
+        onClick={async () => {
+          await resetAll();
+          location.assign('/onboarding');
+        }}
+        className="mt-3 min-h-14 w-full rounded-2xl bg-[#b3261e] font-display text-lg font-semibold text-white disabled:opacity-40"
+      >
+        Erase everything
+      </button>
+      <button type="button" onClick={onCancel} className="mt-1 min-h-11 w-full text-sm font-semibold text-ink-2">
+        Keep my Atlas
+      </button>
+    </div>
+  );
+}

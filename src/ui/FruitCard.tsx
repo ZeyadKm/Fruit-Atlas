@@ -14,15 +14,11 @@ interface Props {
 /** Collectible card: full art when discovered, a silhouette with hints when not. */
 export function FruitCard({ fruit, discovered, named = false, avoided = false, onClick }: Props) {
   const showName = discovered || named;
-  const label = discovered
-    ? `${fruit.name}, ${fruit.custom ? 'custom fruit' : fruit.rarity}, discovered`
-    : `${named ? fruit.name : 'Undiscovered fruit'}, ${COLOR_LABELS[fruit.colorFamily]}, from ${REGION_LABELS[fruit.region]}`;
   const frame = discovered && !fruit.custom && fruit.rarity !== 'common' ? `var(--rar-${fruit.rarity})` : 'var(--line)';
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={avoided ? `${label}, hidden by you` : label}
       className="group relative flex w-full flex-col items-center rounded-2xl border-2 bg-surface p-2 pb-2.5 text-center shadow-card transition-transform active:scale-[0.97]"
       style={{ borderColor: frame }}
     >
@@ -32,7 +28,12 @@ export function FruitCard({ fruit, discovered, named = false, avoided = false, o
       <div className={`aspect-square w-full ${discovered ? '' : 'shimmer'}`}>
         <FruitArt art={fruit.art} silhouette={!discovered} />
       </div>
-      <p className="mt-1 w-full truncate font-display text-[13px] font-semibold leading-tight">{showName ? fruit.name : '???'}</p>
+      {/* Accessible name = visible text plus screen-reader-only context, in reading order. */}
+      <p className="mt-1 w-full truncate font-display text-[13px] font-semibold leading-tight">
+        {!showName && <span className="sr-only">Undiscovered fruit</span>}
+        <span aria-hidden={!showName}>{showName ? fruit.name : '???'}</span>
+        {showName && <span className="sr-only">({discovered ? `${fruit.custom ? 'custom fruit' : fruit.rarity}, discovered` : 'not discovered yet'})</span>}
+      </p>
       {avoided ? (
         <p className="w-full truncate text-[11px] leading-tight text-ink-2">Hidden by you</p>
       ) : fruit.custom ? (

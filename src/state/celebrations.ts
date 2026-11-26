@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 export type Celebration =
-  | { kind: 'discovery'; fruitId: string; n: number }
+  | { kind: 'discovery'; fruitId: string; n: number; xp?: number }
   | { kind: 'level'; level: number; rank?: string; rankEmoji?: string }
   | { kind: 'achievement'; ids: { id: string; tier: string; name: string }[]; big: boolean }
   | { kind: 'goal'; servings: number; goal: number };

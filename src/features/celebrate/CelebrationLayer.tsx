@@ -110,7 +110,7 @@ function Discovery({ c }: { c: Extract<Celebration, { kind: 'discovery' }> }) {
       </div>
       <motion.div className="mt-6 max-w-xs text-center" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0.1 : 1 }}>
         <p className="font-display text-xl font-semibold text-white">
-          #{c.n} of {CATALOG_SIZE} in your Atlas
+          #{c.n} of {CATALOG_SIZE} in your Atlas{c.xp ? ` · +${c.xp} XP` : ''}
         </p>
         {fruit.facts[0] && <p className="mt-2 text-white/80">{fruit.facts[0]}</p>}
       </motion.div>

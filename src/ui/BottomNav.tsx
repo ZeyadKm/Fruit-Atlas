@@ -42,9 +42,9 @@ export function BottomNav() {
             </svg>
           </button>
         </div>
-        <NavLink to="/history" className={tab}>
-          <Icon d="M12 7v5l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9z" />
-          History
+        <NavLink to="/badges" className={tab}>
+          <Icon d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14 7 21l5-3 5 3-1.5-7" />
+          Badges
         </NavLink>
         <NavLink to="/me" className={tab}>
           <Icon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0" />

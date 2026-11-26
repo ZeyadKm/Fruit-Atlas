@@ -289,7 +289,6 @@ export function Atlas() {
                       key={v}
                       type="button"
                       aria-pressed={on}
-                      aria-label={`${a.label(v)}, ${have} of ${inValue.length} discovered`}
                       onClick={() => save({ ...filters, [a.key]: on ? filters[a.key].filter((x) => x !== v) : [...filters[a.key], v] })}
                       className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${on ? 'border-primary bg-primary-soft' : 'border-line bg-bg'}`}
                     >
@@ -298,6 +297,7 @@ export function Atlas() {
                         {complete ? '✓ ' : ''}
                         {have}/{inValue.length}
                       </span>
+                      <span className="sr-only"> discovered</span>
                     </button>
                   );
                 })}

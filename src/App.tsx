@@ -1,23 +1,26 @@
 import { MotionConfig } from 'motion/react';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { setCustomFruits } from './catalog';
 import { db } from './db/db';
-import { Atlas } from './features/atlas/Atlas';
 import { CelebrationLayer } from './features/celebrate/CelebrationLayer';
-import { FruitDetail } from './features/fruit/FruitDetail';
-import { History } from './features/history/History';
 import { LogSheet } from './features/log/LogSheet';
-import { Me } from './features/me/Me';
-import { Onboarding } from './features/onboarding/Onboarding';
 import { Today } from './features/today/Today';
+const Onboarding = lazy(() => import('./features/onboarding/Onboarding').then((m) => ({ default: m.Onboarding })));
+const Me = lazy(() => import('./features/me/Me').then((m) => ({ default: m.Me })));
+const History = lazy(() => import('./features/history/History').then((m) => ({ default: m.History })));
+const FruitDetail = lazy(() => import('./features/fruit/FruitDetail').then((m) => ({ default: m.FruitDetail })));
+const Badges = lazy(() => import('./features/badges/Badges').then((m) => ({ default: m.Badges })));
+const Progress = lazy(() => import('./features/progress/Progress').then((m) => ({ default: m.Progress })));
+const Atlas = lazy(() => import('./features/atlas/Atlas').then((m) => ({ default: m.Atlas })));
 import { setHapticsEnabled } from './lib/haptics';
 import { setSoundEnabled } from './lib/sound';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { useProfile, useSettings } from './state/hooks';
 import { BottomNav } from './ui/BottomNav';
 import { Toaster } from './ui/Toaster';
+import { ConfirmHost } from './ui/confirm';
 
 function useApplySettings() {
   const settings = useSettings();
@@ -49,7 +52,9 @@ function Shell() {
   return (
     <>
       <main className="relative z-10 mx-auto min-h-dvh max-w-lg px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-28">
-        <Outlet />
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
       </main>
       <BottomNav />
       <LogSheet />
@@ -88,7 +93,14 @@ export function App() {
   return (
     <MotionConfig reducedMotion={settings.reducedMotion === 'on' ? 'always' : settings.reducedMotion === 'off' ? 'never' : 'user'}>
       <Routes>
-        <Route path="/onboarding" element={<Onboarding />} />
+        <Route
+          path="/onboarding"
+          element={
+            <Suspense fallback={<Splash />}>
+              <Onboarding />
+            </Suspense>
+          }
+        />
         <Route
           element={
             <RequireProfile>
@@ -100,12 +112,15 @@ export function App() {
           <Route path="atlas" element={<Atlas />} />
           <Route path="atlas/:fruitId" element={<FruitDetail />} />
           <Route path="history" element={<History />} />
+          <Route path="badges" element={<Badges />} />
+          <Route path="progress" element={<Progress />} />
           <Route path="me" element={<Me />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
       <Toaster />
       <CelebrationLayer />
+      <ConfirmHost />
       <UpdatePrompt />
     </MotionConfig>
   );
