@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: planning
+status: milestone-complete
 progress:
   total_phases: 7
-  completed_phases: 1
+  completed_phases: 7
   total_plans: 19
-  completed_plans: 4
-  percent: 21
+  completed_plans: 19
+  percent: 100
 ---
 
 # Project State
@@ -16,64 +16,40 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-26)
 
 **Core value:** Logging a fruit must feel instant and rewarding: within three taps the user sees their Atlas grow and their XP bar move.
-**Current focus:** Phase 2: The Atlas
+**Current focus:** v1 complete; next is the closed beta and validation
 
 ## Current Position
 
-Phase: 2 of 7 (The Atlas)
-Plan: 0 of 3 in current phase
-Status: Ready to plan
-Last activity: 2026-11-26 — Phase 1 (First Bite) complete and verified; PRD & user stories published as a shareable doc
+Phase: 7 of 7 (Launch Polish), complete
+Status: v1 milestone complete; all 57 v1 requirements built and verified
+Last activity: 2026-11-26 — Phases 2–7 built and verified in auto mode
 
-Progress: [██░░░░░░░░] 21%
-
-## Performance Metrics
-
-**Velocity:**
-- Total plans completed: 4
-- Phase 1 executed in one session
-
-**By Phase:**
-
-| Phase | Plans | Total | Avg/Plan |
-|-------|-------|-------|----------|
-| 1. First Bite | 4 | 1 session | - |
-
-*Updated after each plan completion*
+Progress: [██████████] 100%
 
 ## Accumulated Context
 
 ### Decisions
 
-Decisions are logged in PROJECT.md Key Decisions table.
-Recent decisions affecting current work:
-
-- [Init]: Local-first PWA (React + TS + Vite + Dexie), no accounts in v1
-- [Init]: All game state derived from the log via a pure engine
-- [Init]: XP favors variety (diminishing returns, rarity-scaled discovery bonus)
-- [Init]: Forgiving streaks, no punishment, no calorie metrics
-- [Phase 1]: Procedural SVG art (16 shapes) for v1; an illustrator can replace hero fruits later (PRD Q2)
-- [Phase 1]: Half servings allowed (PRD Q4)
-- [Phase 1]: TypeScript 6 (not 7) and Playwright 1.63 pinned to match the tooling and installed browser
-- [Phase 1]: History tab holds the Badges nav slot until Phase 4
+See PROJECT.md Key Decisions and PRD §14 (decisions taken during the build). Highlights:
+- Pure, deterministic game engine (`src/engine/`, spec in ENGINE-SPEC.md)
+- Season names identical in both hemispheres; only months shift
+- Facts unlock on discovery; search reveals names but not art
+- Badges in the nav; Progress, History and recaps under Me
+- Collector track counts logged discoveries only
 
 ### Pending Todos
 
-- Phase 2 content pass: verify nutrition highlights and origin/season guesses for ~8 rare fruits (see phases/01-first-bite/01-SUMMARY.md)
-- Phase 7: code-split the 653 KB JS bundle; auto-show the install prompt after the first log
+- Closed beta with ~20 people; tune XP constants in `src/engine/economy.ts` from real usage
+- Verify nutrition highlights and origin/season guesses for ~8 rare fruits against USDA FoodData Central
+- Decide beta measurement (PRD Q3) and final name (PRD Q1)
+- Manual checks on real phones: install from Safari and Chrome, airplane mode, VoiceOver/TalkBack pass, haptics on Android
 
 ### Blockers/Concerns
 
 - The repo has no git remote yet; it exists only in this cloud session's container until pushed
 
-## Deferred Items
-
-| Category | Item | Status | Deferred At | Milestone |
-|----------|------|--------|-------------|-----------|
-| *(none)* | | | | |
-
 ## Session Continuity
 
 Last session: 2026-11-26
-Stopped at: Phase 1 complete; next is /gsd:discuss-phase 2
+Stopped at: v1 milestone complete
 Resume file: None

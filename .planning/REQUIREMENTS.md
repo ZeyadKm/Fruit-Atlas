@@ -11,9 +11,9 @@ Requirements are sorted into **11 categories** (see `research/FEATURES.md`). Eac
 
 - [x] **PLAT-01** (M): User can install the app to their phone's home screen and open it fully offline, including all fruit art
 - [x] **PLAT-02** (M): User's profile, logs and settings persist on the device across sessions and app updates without creating an account
-- [ ] **PLAT-03** (S): User can export all their data to a single JSON file
-- [ ] **PLAT-04** (S): User can import a previously exported file to restore their Atlas on a new device or browser, previewing what will change before confirming
-- [ ] **PLAT-05** (C): User can reset all progress after an explicit two-step confirmation
+- [x] **PLAT-03** (S): User can export all their data to a single JSON file
+- [x] **PLAT-04** (S): User can import a previously exported file to restore their Atlas on a new device or browser, previewing what will change before confirming
+- [x] **PLAT-05** (C): User can reset all progress after an explicit two-step confirmation
 
 ### Onboarding & Profile (ONBD) — Epic E2
 
@@ -92,10 +92,10 @@ Requirements are sorted into **11 categories** (see `research/FEATURES.md`). Eac
 ### Delight & Accessibility (FEEL) — Epic E10
 
 - [x] **FEEL-01** (M): User can use light or dark theme (follows the system by default, can be overridden)
-- [ ] **FEEL-02** (M): User feels consistent motion and haptic feedback on key actions, and can turn on reduced motion and turn off haptics
-- [ ] **FEEL-03** (M): User with assistive tech can complete all core flows. The app meets WCAG 2.2 AA (contrast, labels, 44px targets, color never the only signal)
-- [ ] **FEEL-04** (C): User can turn on optional sound effects (off by default)
-- [ ] **FEEL-05** (M): User experiences a cold start under 2s and smooth (60fps) logging and celebration animations on a mid-range phone
+- [x] **FEEL-02** (M): User feels consistent motion and haptic feedback on key actions, and can turn on reduced motion and turn off haptics
+- [x] **FEEL-03** (M): User with assistive tech can complete all core flows. The app meets WCAG 2.2 AA (contrast, labels, 44px targets, color never the only signal)
+- [x] **FEEL-04** (C): User can turn on optional sound effects (off by default)
+- [x] **FEEL-05** (M): User experiences a cold start under 2s and smooth (60fps) logging and celebration animations on a mid-range phone
 
 ## v2 Requirements
 
@@ -202,13 +202,13 @@ A requirement is **Complete** when:
 | PROG-04 | Phase 6 | Complete |
 | PROG-05 | Phase 6 | Complete |
 | PROG-06 | Phase 6 | Complete |
-| PLAT-03 | Phase 7 | Pending |
-| PLAT-04 | Phase 7 | Pending |
-| PLAT-05 | Phase 7 | Pending |
-| FEEL-02 | Phase 7 | Pending |
-| FEEL-03 | Phase 7 | Pending |
-| FEEL-04 | Phase 7 | Pending |
-| FEEL-05 | Phase 7 | Pending |
+| PLAT-03 | Phase 7 | Complete |
+| PLAT-04 | Phase 7 | Complete |
+| PLAT-05 | Phase 7 | Complete |
+| FEEL-02 | Phase 7 | Complete |
+| FEEL-03 | Phase 7 | Complete |
+| FEEL-04 | Phase 7 | Complete |
+| FEEL-05 | Phase 7 | Complete |
 
 **Coverage:**
 - v1 requirements: 57 total (M: 33 · S: 18 · C: 6)
@@ -217,4 +217,4 @@ A requirement is **Complete** when:
 
 ---
 *Requirements defined: 2026-11-26*
-*Last updated: 2026-11-26 after Phase 6*
+*Last updated: 2026-11-26 after Phase 7*

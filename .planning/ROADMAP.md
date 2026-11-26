@@ -16,7 +16,7 @@ Seven vertical-MVP phases. Each one ships a usable slice that can be tested on a
 - [x] **Phase 4: Achievements** - 30+ tiered badges across 6 tracks, gallery with progress, unlock celebrations
 - [x] **Phase 5: Habits & Streaks** - Daily goal ring, forgiving streaks with freezes, vacation mode, weekly recap
 - [x] **Phase 6: Progress & Insights** - Done vs. To Discover dashboard, rainbow wheel, regions, heatmap, Try Next
-- [ ] **Phase 7: Launch Polish** - Export/import/reset, motion and haptics spec, WCAG AA, performance, sounds
+- [x] **Phase 7: Launch Polish** - Export/import/reset, motion and haptics spec, WCAG AA, performance, sounds
 
 ## Phase Details
 
@@ -146,9 +146,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 07-01: Data ownership: export/import (validation, preview, merge), reset; round-trip tests
-- [ ] 07-02: Motion/haptics/sound spec + settings; a11y audit & fixes
-- [ ] 07-03: Performance pass, Lighthouse budget in CI, launch checklist (Q1/Q3 decisions)
+- [x] 07-01: Data ownership: export/import (validation, preview, merge), reset; round-trip tests
+- [x] 07-02: Motion/haptics/sound spec + settings; a11y audit & fixes
+- [x] 07-03: Performance pass, Lighthouse budget in CI, launch checklist (Q1/Q3 decisions)
 
 ## Progress
 
@@ -163,4 +163,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 4. Achievements | 2/2 | Complete | 2026-11-26 |
 | 5. Habits & Streaks | 2/2 | Complete | 2026-11-26 |
 | 6. Progress & Insights | 2/2 | Complete | 2026-11-26 |
-| 7. Launch Polish | 0/3 | Not started | - |
+| 7. Launch Polish | 3/3 | Complete | 2026-11-26 |

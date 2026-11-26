@@ -73,7 +73,7 @@ Most people know they should eat more fruit, and in more variety, but it rarely 
 | 2nd serving of the same fruit, same day | **5** | Diminishing return |
 | 3rd+ serving of the same fruit, same day | **0** | Cap: max 15 base XP per fruit per day |
 | First Discovery: Common / Uncommon / Rare / Exotic / Legendary | **50 / 75 / 120 / 200 / 300** | Once per fruit, ever |
-| Backfilled discovery (onboarding) | **20** flat | No rarity bonus, doesn't count toward Collector tiers above Bronze |
+| Backfilled discovery (onboarding) | **20** flat | No rarity bonus; doesn't count toward the Collector track (logged discoveries only) |
 | Variety bonus: 3 distinct fruits in a day | **+15** | Once per day |
 | Variety bonus: 5 distinct fruits in a day | **+30** (on top) | Once per day |
 | Achievement unlock: Bronze / Silver / Gold / Secret | **25 / 60 / 150 / 100** | Once each |
@@ -100,7 +100,7 @@ XP needed to go from level L to L+1 = **100 + 25 × (L − 1)**. Cumulative XP: 
 | Track | Achievements (tiers B/S/G where shown) |
 |-------|----------------------------------------|
 | **Explorer** (distinct fruits) | First Bite (1) · Explorer B/S/G (10 / 30 / 60) · Centurion (100) |
-| **Rainbow** (color families) | Taste the Rainbow (all 7 colors ever) · Rainbow Day (5 colors in 1 day) · Rainbow Week B/S/G (4 / 5 / 7 weeks with all colors) · Color specialist ×7 (5 fruits of each color) |
+| **Rainbow** (color families) | Taste the Rainbow (all 7 colors ever) · Rainbow Day (5 colors in 1 day) · Rainbow Week B/S/G (4 / 5 / 7 colors within one week) · Color specialist ×7 (5 fruits of each color) |
 | **Globetrotter** (regions) | Passport (fruits from 3 regions) · World Tour (all 7) · Region Master ×7 (5 fruits from each region) |
 | **Seasonal** | In Season B/S/G (10 / 30 / 75 in-season logs) · Four Seasons (in-season fruit in each season) |
 | **Collector** (rarity) | Rare Find (first Rare) · Exotic Hunter (first Exotic) · Legend (first Legendary) · Collector B/S/G (5 / 15 / 30 Rare-or-better) |
@@ -182,5 +182,17 @@ The 7 phases (see `ROADMAP.md`) each ship a usable vertical slice. Phase 1 is an
 | Q3 | Beta telemetry: opt-in anonymous aggregates, or none? | Opt-in, aggregate counters only, no fruit-level logs | Phase 7 |
 | Q4 | Half servings: allow ½ or only whole numbers? | Allow ½ (small fruits like a kiwi) | Phase 1 |
 
+## 14. Decisions taken during the build (v1)
+
+| Topic | Decision |
+|-------|----------|
+| Fun facts | Unlock when a fruit is discovered; undiscovered pages show hints instead (most facts name the fruit) |
+| Seasons | Season names are the same in both hemispheres; only the months shift |
+| Art (Q2) | Procedural SVG art from 16 shapes for v1; hero fruits can be hand-illustrated later |
+| Half servings (Q4) | Allowed |
+| Daily goal | Asked on Today the first time (keeps onboarding under 60 s) |
+| Restore | Available on the welcome screen, so a new phone can restore before onboarding |
+| Measurement (Q3) | Still open: no telemetry ships in v1 |
+
 ---
-*PRD v1.0 · 2026-11-26*
+*PRD v1.1 · 2026-11-26 (v1.0 + build decisions)*
