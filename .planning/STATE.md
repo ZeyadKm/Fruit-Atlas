@@ -16,13 +16,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-26)
 
 **Core value:** Logging a fruit must feel instant and rewarding: within three taps the user sees their Atlas grow and their XP bar move.
-**Current focus:** v1 complete; next is the closed beta and validation
+**Current focus:** v1 complete plus post-launch polish; next is the closed beta and validation
 
 ## Current Position
 
 Phase: 7 of 7 (Launch Polish), complete
 Status: v1 milestone complete; all 57 v1 requirements built and verified
-Last activity: 2026-11-26 — Phases 2–7 built and verified in auto mode
+Last activity: 2026-11-30 — Post-v1 polish: log several fruits at once, undo after logging, 10 clearer fruit shapes, cross-device sync (claude.ai version), first-paint welcome shell (Lighthouse Performance 100), ESLint + CI + GitHub Pages workflows; repo connected at github.com/ZeyadKm/Fruit-Atlas
 
 Progress: [██████████] 100%
 
@@ -46,7 +46,7 @@ See PROJECT.md Key Decisions and PRD §14 (decisions taken during the build). Hi
 
 ### Blockers/Concerns
 
-- The repo has no git remote yet; it exists only in this cloud session's container until pushed
+- Pushing to github.com/ZeyadKm/Fruit-Atlas needs the Claude GitHub App installed on that repo (reads work; pushes are refused until then)
 
 ## Session Continuity
 

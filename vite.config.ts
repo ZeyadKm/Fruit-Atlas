@@ -4,13 +4,15 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const artifact = process.env.VITE_TARGET === 'artifact';
+/** Public path. GitHub Pages serves the app from /<repo>/, so CI sets VITE_BASE=/fruits-atlas/. */
+const base = artifact ? './' : (process.env.VITE_BASE ?? '/');
 
 export default defineConfig({
   // The Artifact build is served from a sub-path with relative URLs and inlines fonts and images.
-  base: artifact ? './' : '/',
+  base,
   build: artifact
     ? { outDir: 'dist-artifact', assetsInlineLimit: (file: string) => (/\.(woff2|png|svg)$/.test(file) ? true : undefined) }
-    : undefined,
+    : { modulePreload: { polyfill: false, resolveDependencies: () => [] } },
   plugins: [
     react(),
     tailwindcss(),
@@ -27,8 +29,8 @@ export default defineConfig({
         background_color: '#f7f1e6',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -38,7 +40,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        navigateFallback: '/index.html',
+        navigateFallback: `${base}index.html`,
       },
     }),
   ],

@@ -4,6 +4,9 @@ Collect every fruit you eat. Fruits Atlas is a mobile-first, offline-capable web
 
 All data stays on your device. There are no accounts in v1.
 
+- **Installable web app (offline):** https://zeyadkm.github.io/Fruit-Atlas/ (deployed by GitHub Actions on every push to `main`)
+- **claude.ai version:** https://claude.ai/artifact/MrqePFo34t1XHDmF74aPK9 (signed-in viewers' Atlases sync privately across their devices)
+
 ## Run it
 
 Requires Node 22+.
@@ -28,7 +31,10 @@ Open the printed URL on your phone (same Wi-Fi) or in a browser's mobile view.
 | `npm test` | Unit tests (Vitest) |
 | `npm run e2e` | End-to-end tests (Playwright, phone viewport; run `npm run build` first) |
 | `npm run typecheck` | TypeScript only |
-| `npm run lighthouse` | Lighthouse mobile audit of the running preview (start `npm run preview` first) |
+| `npm run lint` | ESLint (TypeScript + React hooks rules) |
+| `npm run lighthouse` | Lighthouse mobile audit with a budget (start `npm run preview` first) |
+| `npm run build:pages` | Build for GitHub Pages under `/Fruit-Atlas/` (adds the `404.html` deep-link fallback) |
+| `npm run build:artifact` | Build the claude.ai Artifact version into `dist-artifact/` |
 
 ## Project layout
 
@@ -42,9 +48,20 @@ src/
   features/    onboarding, today, log sheet, atlas, fruit pages, badges, progress, history, me
   ui/          shared components and design tokens
   pwa/         install + update handling
+  sync/        cloud sync for the claude.ai version (merge rules + engine)
 e2e/           Playwright tests
 .planning/     product docs: PRD, epics & user stories, requirements, roadmap, phase notes
 ```
+
+## Deploying
+
+- **GitHub Pages:** `.github/workflows/pages.yml` builds with the repo name as the base path and deploys on every push to `main`. In the repo's Settings → Pages, set Source to "GitHub Actions" once.
+- **CI:** `.github/workflows/ci.yml` runs type check, lint, unit tests, end-to-end tests and the Lighthouse budget on every push and pull request.
+- **claude.ai Artifact:** `npm run build:artifact`, then publish `dist-artifact/fruits-atlas.html` with the files listed in `dist-artifact/files.json` (capabilities: `downloads`, `db`, `user`).
+
+## Sync (claude.ai version)
+
+`src/sync/` keeps each signed-in viewer's Atlas in their private `data/users/<id>/` space: one profile document plus one document per month of logs, merged newest-edit-wins with deletion markers. The installable version stays fully on-device.
 
 ## Product docs
 
