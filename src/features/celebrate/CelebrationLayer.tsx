@@ -1,7 +1,7 @@
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo } from 'react';
 import { FruitArt } from '../../art/FruitArt';
-import { CATALOG_SIZE, getFruit } from '../../catalog';
+import { fruitNumber, getFruit } from '../../catalog';
 import { RARITIES } from '../../catalog/types';
 import { haptic } from '../../lib/haptics';
 import { playSound } from '../../lib/sound';
@@ -53,6 +53,13 @@ export function CelebrationLayer() {
   );
 }
 
+/** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st. */
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
+  return `${n}${suffix}`;
+}
+
 function labelFor(c: Celebration): string {
   switch (c.kind) {
     case 'discovery':
@@ -99,6 +106,7 @@ function Discovery({ c }: { c: Extract<Celebration, { kind: 'discovery' }> }) {
             className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-4 bg-surface p-4 [backface-visibility:hidden]"
             style={{ borderColor: glow, boxShadow: `0 0 0 6px color-mix(in srgb, ${glow} 25%, transparent), 0 0 60px ${glow}`, transform: reduce ? undefined : 'rotateY(180deg)' }}
           >
+            {fruitNumber(fruit.id) && <span className="absolute top-3 left-3 rounded-lg bg-surface-2 px-2 py-0.5 text-xs leading-5 font-bold text-ink-2 tabular-nums">{fruitNumber(fruit.id)}</span>}
             <div className="w-40">
               <FruitArt art={fruit.art} title={fruit.name} />
             </div>
@@ -111,7 +119,7 @@ function Discovery({ c }: { c: Extract<Celebration, { kind: 'discovery' }> }) {
       </div>
       <m.div className="mt-6 max-w-xs text-center" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0.1 : 1 }}>
         <p className="font-display text-xl font-semibold text-white">
-          #{c.n} of {CATALOG_SIZE} in your Atlas{c.xp ? ` · +${c.xp} XP` : ''}
+          Your {ordinal(c.n)} discovery{c.xp ? ` · +${c.xp} XP` : ''}
         </p>
         {fruit.facts[0] && <p className="mt-2 text-white/80">{fruit.facts[0]}</p>}
         {c.undoIds && (
@@ -140,9 +148,9 @@ function LevelUp({ c }: { c: Extract<Celebration, { kind: 'level' }> }) {
   return (
     <>
       {!reduce && <Confetti />}
-      <p className="font-display text-sm font-bold tracking-[0.2em] text-white/80 uppercase">Level up</p>
+      <p className="relative z-10 font-display text-sm font-bold tracking-[0.2em] text-white/80 uppercase">Level up</p>
       <m.div
-        className="mt-4 grid size-44 place-items-center rounded-full border-8 border-[var(--gold)] bg-surface shadow-[0_0_80px_var(--gold)]"
+        className="relative z-10 mt-4 grid size-44 place-items-center rounded-full border-8 border-[var(--gold)] bg-surface shadow-[0_0_80px_var(--gold)]"
         initial={reduce ? { opacity: 0 } : { scale: 0.3, rotate: -30 }}
         animate={reduce ? { opacity: 1 } : { scale: 1, rotate: 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 14 }}
@@ -152,10 +160,10 @@ function LevelUp({ c }: { c: Extract<Celebration, { kind: 'level' }> }) {
           <div className="font-display text-6xl font-semibold leading-none">{c.level}</div>
         </div>
       </m.div>
-      <p className="mt-6 text-center font-display text-2xl font-semibold text-white">
+      <p className="relative z-10 mt-6 text-center font-display text-2xl font-semibold text-white">
         {c.rank ? `You’re now a ${c.rank}!` : `Level ${c.level}!`}
       </p>
-      <p className="mt-1 text-center text-white/80">{c.rank ? `Welcome to level ${c.level}.` : 'Keep collecting to reach the next rank.'}</p>
+      <p className="relative z-10 mt-1 text-center text-white/80">{c.rank ? `Welcome to level ${c.level}.` : 'Keep collecting to reach the next rank.'}</p>
     </>
   );
 }
@@ -171,13 +179,13 @@ function Achievement({ c }: { c: Extract<Celebration, { kind: 'achievement' }> }
   return (
     <>
       {!reduce && <Confetti />}
-      <p className="font-display text-sm font-bold tracking-[0.2em] text-white/80 uppercase">
+      <p className="relative z-10 font-display text-sm font-bold tracking-[0.2em] text-white/80 uppercase">
         {c.ids.length > 1 ? `${c.ids.length} badges unlocked` : 'Badge unlocked'}
       </p>
-      <m.div className="mt-5" initial={reduce ? { opacity: 0 } : { scale: 0.2, rotate: 20 }} animate={reduce ? { opacity: 1 } : { scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}>
+      <m.div className="relative z-10 mt-5" initial={reduce ? { opacity: 0 } : { scale: 0.2, rotate: 20 }} animate={reduce ? { opacity: 1 } : { scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 14 }}>
         <Medal id={first.id} tier={first.tier} size={150} />
       </m.div>
-      <p className="mt-5 text-center font-display text-2xl font-semibold text-white">{first.name}</p>
+      <p className="relative z-10 mt-5 text-center font-display text-2xl font-semibold text-white">{first.name}</p>
       {c.ids.length > 1 && <p className="mt-1 text-center text-white/80">and {c.ids.slice(1).map((a) => a.name).join(', ')}</p>}
     </>
   );

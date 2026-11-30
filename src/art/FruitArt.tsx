@@ -57,10 +57,13 @@ export function FruitArt({ art, silhouette = false, size = '100%', className, ti
   const uid = useId().replace(/:/g, '');
   const clip = `clip-${uid}`;
   const sil = silhouette;
-  const body = sil ? 'var(--silhouette)' : art.body;
-  const dark = sil ? 'var(--silhouette)' : shade(art.body, 0.22);
-  const accent = sil ? 'var(--silhouette-2)' : art.accent;
-  const outline = sil ? 'var(--silhouette-2)' : shade(art.body, 0.38);
+  // Silhouettes carry a faint wash of the fruit's colour: a hint, not a reveal.
+  const silBody = `color-mix(in srgb, ${art.body} 24%, var(--silhouette))`;
+  const silEdge = `color-mix(in srgb, ${art.body} 30%, var(--silhouette-2))`;
+  const body = sil ? silBody : art.body;
+  const dark = sil ? silBody : shade(art.body, 0.22);
+  const accent = sil ? silEdge : art.accent;
+  const outline = sil ? silEdge : shade(art.body, 0.38);
 
   const { path, detail, top } = shapeParts(art.shape, { body, dark, accent, outline, sil });
   const [tx, ty] = TOP[art.shape];

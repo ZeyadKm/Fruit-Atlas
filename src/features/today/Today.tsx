@@ -1,22 +1,24 @@
 import { m } from 'motion/react';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { FruitArt } from '../../art/FruitArt';
 import { CATALOG, getFruit } from '../../catalog';
 import { COLOR_LABELS, REGION_LABELS } from '../../catalog/types';
 import { FORM_LABELS } from '../../db/db';
 import { setDailyGoal } from '../../db/logs';
-import { isoWeekKey, shiftDay, tryNext, weeklyRecap } from '../../engine';
+import { isoWeekKey, shiftDay, tryNext, weeklyRecap, type WeeklyRecap } from '../../engine';
 import { formatServings } from '../../state/actions';
 import { logsForDay, quickPicks } from '../../state/derive';
 import { useGame } from '../../state/game';
 import { updateSettings, useLogs, useSettings } from '../../state/hooks';
 import { useLogSheet } from '../../state/ui';
+import { CalendarIcon, ChevronIcon, CloseIcon } from '../../ui/icons';
+import { Sheet } from '../../ui/Sheet';
 import { toast } from '../../ui/toast';
 import { RecapView, weekRangeLabel } from '../recap/Recap';
 import { XpBar } from '../xp/XpBar';
-import { GoalRing } from './GoalRing';
 import { StreakChip } from './StreakChip';
+import { TodayPlate } from './TodayPlate';
 
 function greeting(now = new Date()) {
   const h = now.getHours();
@@ -79,50 +81,22 @@ export function Today() {
         <StreakChip streak={state.streak} />
       </header>
 
+      <div className="-mt-3">
+        <XpBar level={state.level} compact />
+      </div>
+
       <section className="rounded-3xl border border-line bg-surface p-4 shadow-card" aria-label="Today’s progress">
-        <XpBar level={state.level} />
-        <div className="mt-4 flex items-center gap-4">
-          <GoalRing servings={state.goal.today.servings} goal={state.goal.today.goal} />
-          <div className="min-w-0 flex-1">
-            {goalChosen ? (
-              <>
-                <p className="font-display text-lg font-semibold leading-tight">
-                  {state.goal.today.met ? 'Goal reached today!' : state.goal.today.servings ? `${formatServings(state.goal.today.goal - state.goal.today.servings)} more to your goal` : 'Ready for your first fruit?'}
-                </p>
-                <p className="mt-1 text-sm text-ink-2">
-                  {state.goal.metDays} goal day{state.goal.metDays === 1 ? '' : 's'} so far · {state.stats.totalServings ? `${formatServings(state.stats.totalServings)} servings all time` : 'every fruit counts'}
-                </p>
-              </>
-            ) : (
-              <GoalPrompt today={input.today} />
-            )}
-          </div>
-        </div>
+        {goalChosen ? (
+          <TodayPlate todays={view.todays} servings={state.goal.today.servings} goal={state.goal.today.goal} met={state.goal.today.met} metDays={state.goal.metDays} onAdd={() => openNew()} />
+        ) : (
+          <GoalPrompt today={input.today} />
+        )}
       </section>
 
       {welcomeBack && (
         <p className="rounded-3xl bg-leaf-soft px-4 py-3 text-sm font-semibold text-leaf">
           Welcome back! Your best streak is {state.streak.best} days. Start a new one today 🌱
         </p>
-      )}
-
-      {showRecap && (
-        <section className="rounded-3xl border-2 border-gold bg-surface p-4 shadow-card" aria-labelledby="recap">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-xs font-bold tracking-wide text-ink-2 uppercase">Your week</p>
-              <h2 id="recap" className="font-display text-lg font-semibold">
-                {weekRangeLabel(view.lastWeek)}
-              </h2>
-            </div>
-            <button type="button" onClick={() => void updateSettings({ lastRecapWeek: view.currentWeek })} className="min-h-11 px-2 text-sm font-semibold text-ink-2">
-              Done
-            </button>
-          </div>
-          <div className="mt-2">
-            <RecapView recap={view.lastWeek} />
-          </div>
-        </section>
       )}
 
       <section aria-labelledby="qp">
@@ -132,7 +106,7 @@ export function Today() {
           </h2>
           <span className="text-xs text-ink-2">Tap a fruit, then Add</span>
         </div>
-        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        <ul className="scroll-fade-x -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
           {view.picks.map((id) => {
             const f = getFruit(id);
             if (!f) return null;
@@ -149,6 +123,8 @@ export function Today() {
           })}
         </ul>
       </section>
+
+      {showRecap && <RecapBanner recap={view.lastWeek} onDone={() => void updateSettings({ lastRecapWeek: view.currentWeek })} />}
 
       <section aria-labelledby="eaten">
         <div className="mb-2 flex items-baseline justify-between">
@@ -274,7 +250,7 @@ export function Today() {
 function GoalPrompt({ today }: { today: string }) {
   return (
     <div>
-      <p className="font-display font-semibold leading-tight">How many servings a day feels right?</p>
+      <h2 className="font-display text-lg font-semibold leading-tight">How many servings a day feels right?</h2>
       <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Daily goal">
         {[1, 2, 3, 4, 5, 6, 7].map((n) => (
           <button
@@ -290,6 +266,53 @@ function GoalPrompt({ today }: { today: string }) {
       </div>
       <p className="mt-1 text-xs text-ink-2">3 is a good start. You can change it any time.</p>
     </div>
+  );
+}
+
+/** Last week's recap as a slim banner; the full recap opens in a sheet. */
+function RecapBanner({ recap, onDone }: { recap: WeeklyRecap; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <section aria-labelledby="recap" className="flex items-center gap-2.5 rounded-2xl border border-gold/30 bg-gold-soft py-2 pr-0.5 pl-3.5">
+        <span className="text-gold">
+          <CalendarIcon />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 id="recap" className="font-display leading-tight font-semibold">
+            Your week, {weekRangeLabel(recap)}
+          </h2>
+          <p className="text-sm text-ink-2">
+            {formatServings(recap.servings)} servings · {recap.distinctFruits} fruit{recap.distinctFruits === 1 ? '' : 's'} · +{recap.xp} XP
+          </p>
+        </div>
+        <button type="button" onClick={() => setOpen(true)} aria-label="See recap" className="grid size-11 shrink-0 place-items-center rounded-xl text-gold">
+          <ChevronIcon />
+        </button>
+        <button type="button" onClick={onDone} aria-label="Dismiss weekly recap" className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-2">
+          <CloseIcon />
+        </button>
+      </section>
+      <Sheet open={open} onClose={() => setOpen(false)} label="Your week">
+        <div className="overflow-y-auto px-4 pt-3 pb-4">
+          <p className="text-xs font-bold tracking-wide text-ink-2 uppercase">Your week</p>
+          <h2 className="font-display text-xl font-semibold">{weekRangeLabel(recap)}</h2>
+          <div className="mt-3">
+            <RecapView recap={recap} />
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onDone();
+            }}
+            className="mt-5 min-h-13 w-full rounded-2xl bg-primary py-3 font-display text-lg font-semibold text-primary-ink"
+          >
+            Done
+          </button>
+        </div>
+      </Sheet>
+    </>
   );
 }
 

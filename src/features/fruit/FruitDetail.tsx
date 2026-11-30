@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { FruitArt } from '../../art/FruitArt';
-import { getFruit, seasonsFor } from '../../catalog';
+import { fruitNumber, getFruit, seasonsFor } from '../../catalog';
 import { COLOR_LABELS, GROUP_LABELS, REGION_LABELS } from '../../catalog/types';
 import { setAvoid, setTryNext } from '../../db/logs';
-import { dayHeading } from '../../lib/day';
+import { isInSeason } from '../../engine';
+import { dayHeading, todayKey } from '../../lib/day';
 import { discoveredIds, fruitStats } from '../../state/derive';
 import { useLogs, useProfile } from '../../state/hooks';
 import { useLogSheet } from '../../state/ui';
@@ -40,7 +41,12 @@ export function FruitDetail() {
   const avoided = profile.avoid?.includes(fruit.id) ?? false;
   const pinned = profile.tryNext?.includes(fruit.id) ?? false;
   const seasons = seasonsFor(fruit, profile.hemisphere).map((s) => SEASON_LABEL[s]).join(', ');
-  const frame = discovered && fruit.rarity !== 'common' ? `var(--rar-${fruit.rarity})` : 'var(--line)';
+  const rare = discovered && !fruit.custom && fruit.rarity !== 'common';
+  const frame = rare ? `var(--rar-${fruit.rarity})` : 'var(--line)';
+  const number = fruitNumber(fruit.id);
+  const inSeasonNow = !fruit.custom && isInSeason(fruit, todayKey(), profile.hemisphere);
+  const hasStats = discovered && stats.timesEaten + (stats.firstSource === 'backfill' ? 1 : 0) > 0;
+  const chip = 'flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-semibold';
 
   return (
     <article className="pb-6">
@@ -48,47 +54,72 @@ export function FruitDetail() {
         ← Back
       </button>
 
-      <div className="mt-1 rounded-[32px] border-4 bg-surface p-5 shadow-card" style={{ borderColor: frame }}>
-        <div className={`mx-auto w-52 ${discovered ? '' : 'shimmer'}`}>
-          <FruitArt art={fruit.art} silhouette={!discovered} title={named ? fruit.name : 'Undiscovered fruit'} />
+      {/* The fruit as a collectible card: number, rarity frame, art, name and your stats. */}
+      <div
+        className="mt-1 rounded-[28px] border-[3px] bg-surface p-4 shadow-card"
+        style={{ borderColor: frame, ...(rare ? { backgroundColor: `color-mix(in srgb, var(--rar-${fruit.rarity}) 6%, var(--surface))` } : {}) }}
+      >
+        <div className="flex items-start justify-between gap-2">
+          {number ? <span className="rounded-lg bg-surface-2 px-2 py-0.5 text-xs leading-5 font-bold text-ink-2 tabular-nums">{number}</span> : <span />}
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {fruit.custom ? <span className="rounded-full border border-line px-2 text-xs leading-6 font-semibold text-ink-2">Custom fruit</span> : <RarityChip rarity={fruit.rarity} />}
+            {!discovered && <span className="rounded-full bg-gold-soft px-2 text-xs leading-6 font-bold text-gold">Not discovered yet</span>}
+            {avoided && <span className="rounded-full bg-surface-2 px-2 text-xs leading-6 font-semibold text-ink-2">Hidden by you</span>}
+          </div>
         </div>
-        <h1 className="mt-2 text-center font-display text-3xl font-semibold">{named ? fruit.name : '???'}</h1>
+        <div
+          className="mt-3 grid h-44 place-items-center rounded-2xl"
+          style={{ backgroundColor: discovered ? `color-mix(in srgb, ${fruit.art.body} 15%, var(--surface))` : 'var(--surface-2)' }}
+        >
+          <div className={`w-40 ${discovered ? '' : 'shimmer'}`}>
+            <FruitArt art={fruit.art} silhouette={!discovered} title={named ? fruit.name : 'Undiscovered fruit'} />
+          </div>
+        </div>
+        <h1 className="mt-3 text-center font-display text-3xl leading-tight font-semibold">{named ? fruit.name : '???'}</h1>
         {named && fruit.aliases.length > 0 && <p className="text-center text-sm text-ink-2">Also called {fruit.aliases.join(', ')}</p>}
-        <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-          {fruit.custom ? <span className="rounded-full border border-line px-2 text-xs leading-6 font-semibold text-ink-2">Custom fruit</span> : <RarityChip rarity={fruit.rarity} />}
-          {!discovered && <span className="rounded-full bg-gold-soft px-2 text-xs leading-6 font-bold text-gold">Not discovered yet</span>}
-          {avoided && <span className="rounded-full bg-surface-2 px-2 text-xs leading-6 font-semibold text-ink-2">Hidden by you</span>}
-        </div>
+        {hasStats && (
+          <dl className="mt-3 grid grid-cols-3 border-t border-line pt-3 text-center" aria-label={`You and ${fruit.name}`}>
+            <Stat value={stats.timesEaten} label={stats.timesEaten === 1 ? 'time logged' : 'times logged'} />
+            <Stat value={formatServings(stats.servings)} label="servings" divided />
+            <Stat value={stats.avgRating ? `${stats.avgRating.toFixed(1)}★` : '–'} label="your rating" />
+          </dl>
+        )}
       </div>
 
+      {hasStats && stats.firstDay && (
+        <p className="mt-2 px-1 text-sm text-ink-2">
+          {stats.firstSource === 'backfill' ? 'Already in your Atlas when you joined' : `First discovered ${relativeDay(dayHeading(stats.firstDay))}`}
+        </p>
+      )}
+      {hasStats && stats.latestNote && <blockquote className="mt-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm">“{stats.latestNote}”</blockquote>}
+
       {!fruit.custom && (
-        <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
-          <Fact label="Colour" value={COLOR_LABELS[fruit.colorFamily]} />
-          <Fact label="Family" value={GROUP_LABELS[fruit.group]} />
-          <Fact label="Comes from" value={REGION_LABELS[fruit.region]} />
-          <Fact label="In season" value={seasons} />
-          <Fact label="Tastes" value={fruit.taste.join(', ')} wide />
-        </dl>
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label={`About ${named ? fruit.name : 'this fruit'}`}>
+          <li className={chip}>
+            <span aria-hidden className="size-2.5 rounded-full" style={{ background: fruit.art.body }} />
+            <span className="sr-only">Colour: </span>
+            {COLOR_LABELS[fruit.colorFamily]}
+          </li>
+          <li className={chip}>
+            <span className="sr-only">Family: </span>
+            {GROUP_LABELS[fruit.group]}
+          </li>
+          <li className={chip}>From {REGION_LABELS[fruit.region]}</li>
+          <li className={inSeasonNow ? `${chip} border-leaf/40 bg-leaf-soft text-leaf` : chip}>
+            <span className="sr-only">In season: </span>
+            {seasons}
+            {inSeasonNow && <span className="sr-only"> (in season now)</span>}
+          </li>
+          <li className={chip}>
+            <span className="sr-only">Tastes: </span>
+            <span className="first-letter:uppercase">{fruit.taste.join(' · ')}</span>
+          </li>
+        </ul>
       )}
 
-      {discovered && stats.timesEaten + (stats.firstSource === 'backfill' ? 1 : 0) > 0 && (
-        <section className="mt-5" aria-labelledby="mine">
-          <h2 id="mine" className="mb-2 font-display text-lg font-semibold">
-            You and {fruit.name}
-          </h2>
-          <div className="grid grid-cols-3 gap-2">
-            <Stat value={stats.timesEaten} label={stats.timesEaten === 1 ? 'time logged' : 'times logged'} />
-            <Stat value={formatServings(stats.servings)} label="servings" />
-            <Stat value={stats.avgRating ? `${stats.avgRating.toFixed(1)}★` : '–'} label="your rating" />
-          </div>
-          {stats.firstDay && (
-            <p className="mt-2 text-sm text-ink-2">
-              {stats.firstSource === 'backfill' ? 'Already in your Atlas when you joined' : `First discovered ${dayHeading(stats.firstDay).toLowerCase() === 'today' ? 'today' : `on ${dayHeading(stats.firstDay)}`}`}
-            </p>
-          )}
-          {stats.latestNote && <blockquote className="mt-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm">“{stats.latestNote}”</blockquote>}
-        </section>
-      )}
+      <button type="button" onClick={() => openNew(fruit.id)} className="mt-4 min-h-14 w-full rounded-2xl bg-primary font-display text-lg font-semibold text-primary-ink shadow-card">
+        {discovered ? `Log ${fruit.name}` : named ? `I ate ${fruit.name}!` : 'I found it! Log this fruit'}
+      </button>
 
       {fruit.facts.length > 0 && (
         <section className="mt-5" aria-labelledby="facts">
@@ -127,9 +158,6 @@ export function FruitDetail() {
       )}
 
       <div className="mt-6 space-y-2">
-        <button type="button" onClick={() => openNew(fruit.id)} className="min-h-14 w-full rounded-2xl bg-primary font-display text-lg font-semibold text-primary-ink shadow-card">
-          {discovered ? `Log ${fruit.name}` : named ? `I ate ${fruit.name}!` : 'I found it! Log this fruit'}
-        </button>
         {!discovered && !fruit.custom && (
           <button
             type="button"
@@ -150,20 +178,16 @@ export function FruitDetail() {
   );
 }
 
-function Fact({ label, value, wide }: { label: string; value: string; wide?: boolean }) {
-  return (
-    <div className={`rounded-2xl border border-line bg-surface px-3 py-2.5 ${wide ? 'col-span-2' : ''}`}>
-      <dt className="text-xs font-bold tracking-wide text-ink-2 uppercase">{label}</dt>
-      <dd className="mt-0.5 font-semibold first-letter:uppercase">{value}</dd>
-    </div>
-  );
+/** "today" / "yesterday" read naturally; other days take "on". */
+function relativeDay(heading: string): string {
+  return heading === 'Today' || heading === 'Yesterday' ? heading.toLowerCase() : `on ${heading}`;
 }
 
-function Stat({ value, label }: { value: string | number; label: string }) {
+function Stat({ value, label, divided }: { value: string | number; label: string; divided?: boolean }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface px-2 py-3 text-center">
-      <div className="font-display text-2xl font-semibold">{value}</div>
-      <div className="text-xs text-ink-2">{label}</div>
+    <div className={`flex flex-col-reverse ${divided ? 'border-x border-line' : ''}`}>
+      <dt className="text-xs text-ink-2">{label}</dt>
+      <dd className="font-display text-2xl font-semibold">{value}</dd>
     </div>
   );
 }

@@ -17,6 +17,7 @@ import type { Hemisphere } from '../../db/db';
 import { customIdsLogged, discoveredIds, discoveriesNewestFirst } from '../../state/derive';
 import { updateSettings, useLogs, useProfile, useSettings } from '../../state/hooks';
 import { FruitCard } from '../../ui/FruitCard';
+import { SearchIcon } from '../../ui/icons';
 import { Sheet } from '../../ui/Sheet';
 
 type Status = 'all' | 'discovered' | 'undiscovered';
@@ -168,8 +169,8 @@ export function Atlas() {
       <div className="sticky top-0 z-10 -mx-4 mt-3 space-y-2 bg-bg/92 px-4 py-2 backdrop-blur">
         <div className="flex gap-2">
           <label className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-line bg-surface px-3 focus-within:border-primary">
-            <span aria-hidden className="text-ink-2">
-              ⌕
+            <span className="text-ink-2">
+              <SearchIcon />
             </span>
             <input
               value={q}
@@ -232,13 +233,30 @@ export function Atlas() {
           {status === 'discovered' && !filtering && !searchHits ? 'Nothing collected yet. Log a fruit to add your first card.' : status === 'undiscovered' && !filtering && !searchHits ? 'You’ve found them all. Incredible.' : 'No fruits match. Try removing a filter.'}
         </p>
       ) : (
-        <ul className="mt-2 grid grid-cols-3 gap-2.5 pb-4 sm:grid-cols-4">
-          {fruits.map((f) => (
-            <li key={f.id} className={avoid.has(f.id) ? 'opacity-45' : ''}>
-              <FruitCard fruit={f} discovered={discovered.has(f.id)} named={!!searchHits} avoided={avoid.has(f.id)} onClick={() => navigate(`/atlas/${f.id}${searchHits ? '?seen=1' : ''}`)} />
-            </li>
-          ))}
-        </ul>
+        (status === 'all' && !searchHits
+          ? [
+              { key: 'have', title: 'Collected', list: fruits.filter((f) => discovered.has(f.id)) },
+              { key: 'todo', title: 'Still to discover', list: fruits.filter((f) => !discovered.has(f.id)) },
+            ]
+          : [{ key: 'one', title: '', list: fruits }]
+        )
+          .filter((g) => g.list.length > 0)
+          .map((g) => (
+            <section key={g.key}>
+              {g.title && (
+                <h2 className="mt-3 mb-2 text-xs font-bold tracking-wide text-ink-2 uppercase">
+                  {g.title} · {g.list.filter((f) => !avoid.has(f.id)).length}
+                </h2>
+              )}
+              <ul className={`${g.title ? '' : 'mt-2 '}grid grid-cols-3 gap-2.5 pb-4 sm:grid-cols-4`}>
+                {g.list.map((f) => (
+                  <li key={f.id} className={avoid.has(f.id) ? 'opacity-45' : ''}>
+                    <FruitCard fruit={f} discovered={discovered.has(f.id)} named={!!searchHits} avoided={avoid.has(f.id)} onClick={() => navigate(`/atlas/${f.id}${searchHits ? '?seen=1' : ''}`)} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
       )}
 
       {customs.length > 0 && status !== 'undiscovered' && (

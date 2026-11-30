@@ -9,6 +9,13 @@ export type { FruitData } from './types';
 export const CATALOG: readonly FruitData[] = [...FRUITS].sort((a, b) => a.popularity - b.popularity);
 
 const BY_ID = new Map(CATALOG.map((f) => [f.id, f]));
+const NUMBER = new Map(CATALOG.map((f, i) => [f.id, i + 1]));
+
+/** Collector number shown on cards ("#008"); #001 is the most popular fruit. Custom fruits have none. */
+export function fruitNumber(id: string): string | undefined {
+  const n = NUMBER.get(id);
+  return n ? `#${String(n).padStart(3, '0')}` : undefined;
+}
 
 /** Catalog fruits only (counts toward completion and achievements). */
 export function getCatalogFruit(id: string): FruitData | undefined {

@@ -16,11 +16,28 @@ import {
 import { Sheet } from '../../ui/Sheet';
 
 /** Level, rank and progress to the next level. Tap to learn how XP works. */
-export function XpBar({ level }: { level: LevelInfo }) {
+export function XpBar({ level, compact = false }: { level: LevelInfo; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const pct = Math.round(level.progress * 100);
   return (
     <>
+      {compact ? (
+        <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 w-full items-center gap-2.5 text-left">
+          <span className="shrink-0 font-display text-sm font-semibold">
+            <span aria-hidden>{level.rank.emoji}</span> Level {level.level} · {level.rank.name}
+          </span>
+          <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-2">
+            <m.span
+              className="block h-full rounded-full bg-[linear-gradient(90deg,var(--gold),var(--primary))]"
+              initial={false}
+              animate={{ width: `${Math.max(pct, 3)}%` }}
+              transition={{ type: 'spring', stiffness: 110, damping: 18 }}
+            />
+          </span>
+          <span className="shrink-0 text-xs font-semibold text-ink-2">{level.xpToNext} XP to go</span>
+          <span className="sr-only">(How XP works)</span>
+        </button>
+      ) : (
       <button type="button" onClick={() => setOpen(true)} className="block w-full text-left">
         <div className="flex items-baseline justify-between gap-2">
           <span className="font-display text-sm font-semibold">
@@ -40,6 +57,7 @@ export function XpBar({ level }: { level: LevelInfo }) {
           />
         </div>
       </button>
+      )}
       <Sheet open={open} onClose={() => setOpen(false)} label="How XP works">
         <XpExplainer level={level} />
       </Sheet>

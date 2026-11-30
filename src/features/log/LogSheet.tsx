@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FruitArt } from '../../art/FruitArt';
-import { customFruitList, getFruit, isCatalogFruit, setCustomFruits } from '../../catalog';
+import { CATALOG, customFruitList, getFruit, isCatalogFruit, setCustomFruits } from '../../catalog';
 import { searchFruits } from '../../catalog/search';
 import { COLOR_FAMILIES, COLOR_LABELS } from '../../catalog/types';
 import { db, FORMS, FORM_LABELS, type Form, type LogEntry } from '../../db/db';
@@ -10,6 +10,7 @@ import { discoveredIds, quickPicks } from '../../state/derive';
 import { useLogs } from '../../state/hooks';
 import { useLogSheet } from '../../state/ui';
 import { formatServings, logFruit, logFruits, removeLog, saveLogEdit } from '../../state/actions';
+import { SearchIcon } from '../../ui/icons';
 import { RarityChip } from '../../ui/RarityChip';
 import { Sheet } from '../../ui/Sheet';
 
@@ -93,16 +94,19 @@ function PickStep({ logs, onPick, onPickMany }: { logs: LogEntry[]; onPick: (id:
           }}
           className={`min-h-10 shrink-0 rounded-full border px-3 text-sm font-semibold ${multi ? 'border-leaf bg-leaf-soft text-ink' : 'border-line text-ink-2'}`}
         >
-          {multi ? '✓ Picking several' : 'Pick several'}
+          {multi && <span aria-hidden>✓ </span>}
+          Pick several
         </button>
       </div>
       <label className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-bg px-3 focus-within:border-primary">
-        <span aria-hidden className="text-ink-2">⌕</span>
+        <span className="text-ink-2">
+          <SearchIcon />
+        </span>
         <input
           data-autofocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search 130+ fruits"
+          placeholder={`Search ${CATALOG.length} fruits`}
           aria-label="Search fruits"
           className="min-h-12 w-full bg-transparent text-base outline-none placeholder:text-ink-2 focus-visible:outline-none"
           enterKeyHint="search"
@@ -182,7 +186,7 @@ function PickStep({ logs, onPick, onPickMany }: { logs: LogEntry[]; onPick: (id:
       )}
       {multi && (
         <div className="sticky bottom-0 -mx-4 mt-auto border-t border-line bg-surface px-4 pt-3 pb-2">
-          <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4" role="radiogroup" aria-label="When">
+          <div className="scroll-fade-x -mx-4 flex gap-1.5 overflow-x-auto px-4" role="radiogroup" aria-label="When">
             {recentDays(3).map((d) => (
               <button key={d} type="button" role="radio" aria-checked={multiDay === d} onClick={() => setMultiDay(d)} className={`min-h-10 shrink-0 rounded-full border px-3 text-sm font-semibold ${multiDay === d ? 'border-primary bg-primary-soft' : 'border-line text-ink-2'}`}>
                 {dayChipLabel(d)}
@@ -386,7 +390,7 @@ function ChipGroup<T extends string>({
   return (
     <fieldset className="mt-4">
       <legend className="text-xs font-bold uppercase tracking-wide text-ink-2">{label}</legend>
-      <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" role="radiogroup" aria-label={label}>
+      <div className="scroll-fade-x -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" role="radiogroup" aria-label={label}>
         {options.map((o) => {
           const on = o.value === value;
           return (

@@ -1,6 +1,6 @@
 import { FruitArt } from '../art/FruitArt';
 import { COLOR_LABELS, REGION_LABELS } from '../catalog/types';
-import type { FruitData } from '../catalog';
+import { fruitNumber, type FruitData } from '../catalog';
 
 interface Props {
   fruit: FruitData;
@@ -14,16 +14,25 @@ interface Props {
 /** Collectible card: full art when discovered, a silhouette with hints when not. */
 export function FruitCard({ fruit, discovered, named = false, avoided = false, onClick }: Props) {
   const showName = discovered || named;
-  const frame = discovered && !fruit.custom && fruit.rarity !== 'common' ? `var(--rar-${fruit.rarity})` : 'var(--line)';
+  const rare = discovered && !fruit.custom && fruit.rarity !== 'common';
+  const frame = rare ? `var(--rar-${fruit.rarity})` : 'var(--line)';
+  const number = fruitNumber(fruit.id);
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group relative flex w-full flex-col items-center rounded-2xl border-2 bg-surface p-2 pb-2.5 text-center shadow-card transition-transform active:scale-[0.97]"
-      style={{ borderColor: frame }}
+      className={`group relative flex w-full flex-col items-center rounded-2xl border-2 p-2 pb-2.5 text-center transition-transform active:scale-[0.97] ${
+        discovered ? 'bg-surface shadow-card' : 'border-dashed bg-surface-2/55'
+      }`}
+      style={{ borderColor: discovered ? frame : 'var(--silhouette-2)', ...(rare ? { backgroundColor: `color-mix(in srgb, var(--rar-${fruit.rarity}) 7%, var(--surface))` } : {}) }}
     >
       {discovered && fruit.rarity === 'legendary' && !fruit.custom && (
         <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[14px] bg-[linear-gradient(135deg,transparent_30%,rgb(255_220_120/0.35)_50%,transparent_70%)]" />
+      )}
+      {number && (
+        <span aria-hidden className="absolute top-1.5 left-2 text-[10px] font-bold tracking-wide text-ink-2 tabular-nums">
+          {number}
+        </span>
       )}
       <div className={`aspect-square w-full ${discovered ? '' : 'shimmer'}`}>
         <FruitArt art={fruit.art} silhouette={!discovered} />

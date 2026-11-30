@@ -46,10 +46,10 @@ See PROJECT.md Key Decisions and PRD §14 (decisions taken during the build). Hi
 
 ### Blockers/Concerns
 
-- Pushing to github.com/ZeyadKm/Fruit-Atlas needs the Claude GitHub App installed on that repo (reads work; pushes are refused until then)
+- None
 
 ## Session Continuity
 
-Last session: 2026-11-26
-Stopped at: v1 milestone complete
+Last session: 2026-11-30
+Stopped at: design pass shipped (see phases/09-design-pass)
 Resume file: None

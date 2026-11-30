@@ -184,7 +184,7 @@ function Welcome({ onNext, onRestored }: { onNext: () => void; onRestored: () =>
         is a card to collect.
       </h1>
       <p className="mt-3 text-lg text-ink-2">
-        Log fruit in a few taps, fill your Atlas, and discover the {CATALOG_SIZE - 20}+ fruits you haven’t tried yet.
+        Log fruit in a few taps, fill your Atlas, and discover {CATALOG_SIZE} fruits from around the world.
       </p>
       <PrimaryButton onClick={onNext}>Let’s start</PrimaryButton>
       <RestoreLink onRestored={onRestored} />

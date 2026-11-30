@@ -59,7 +59,7 @@ test('daily goal, streak and vacation mode', async ({ page }) => {
   await page.getByRole('button', { name: 'Log Kiwi' }).click();
   await page.getByRole('button', { name: 'Add Kiwi' }).click();
   await expect(page.getByText('Daily goal reached! 🎯')).toBeVisible();
-  await expect(page.getByRole('img', { name: /1 of 1 servings today, goal reached/ })).toBeVisible();
+  await expect(page.getByRole('group', { name: /1 of 1 servings today, goal reached/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^1-day streak/ })).toBeVisible();
 
   await page.getByRole('link', { name: 'Me', exact: true }).click();
@@ -91,9 +91,11 @@ test('a weekly recap appears on the first open of a new week', async ({ page }) 
   await page.getByRole('button', { name: 'Log Mango' }).click();
   await page.getByRole('radio', { name: 'Sat' }).click();
   await page.getByRole('button', { name: 'Add Mango' }).click();
-  await expect(page.getByRole('heading', { name: '23–29 Nov' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your week, 23–29 Nov' })).toBeVisible();
+  await page.getByRole('button', { name: 'See recap' }).click();
+  await expect(page.getByRole('dialog', { name: 'Your week' })).toContainText('different fruits');
   await page.getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByRole('heading', { name: '23–29 Nov' })).toBeHidden();
+  await expect(page.getByRole('heading', { name: /23–29 Nov/ })).toHaveCount(0);
   await page.getByRole('link', { name: 'Me', exact: true }).click();
   await page.getByRole('button', { name: /^Weekly recaps/ }).click();
   await expect(page.getByRole('heading', { name: '23–29 Nov' })).toBeVisible();

@@ -23,8 +23,8 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Bananas grow in bunches called hands, and each single banana is called a finger.',
-      "A banana plant isn't a tree: its 'trunk' is made of tightly rolled leaf stalks.",
-      "Botanically, bananas count as berries, but strawberries don't.",
+      "A banana plant isn’t a tree: its ‘trunk’ is made of tightly rolled leaf stalks.",
+      "Botanically, bananas count as berries, but strawberries don’t.",
     ],
     nutrition: ['Potassium', 'Vitamin B6', 'Fiber'],
     art: { shape: 'banana', body: '#f5d742', accent: '#fff4c2', leaf: false },
@@ -104,7 +104,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Watermelon is about 92% water, which makes it super refreshing.',
       'Watermelon seeds were found in the tomb of the Egyptian pharaoh Tutankhamun.',
-      "Even the rind is edible: in some places it's pickled or stir-fried.",
+      "Even the rind is edible: in some places it’s pickled or stir-fried.",
     ],
     nutrition: ['Vitamin C', 'Vitamin A'],
     art: { shape: 'melon', body: '#3f8f3a', accent: '#f2546b', leaf: false },
@@ -123,7 +123,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'A strawberry wears its seeds on the outside, about 200 on each berry.',
-      "Each little 'seed' on a strawberry is actually a tiny fruit of its own.",
+      "Each little ‘seed’ on a strawberry is actually a tiny fruit of its own.",
       'The garden strawberry was bred in 1700s France from two wild American species.',
     ],
     nutrition: ['Vitamin C', 'Manganese', 'Folate'],
@@ -264,7 +264,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Cucumbers are fruits because they grow from flowers and hold seeds.',
       'Cucumbers were first grown in India around 3,000 years ago.',
-      "They're close cousins of melons, pumpkins and courgettes.",
+      "They’re close cousins of melons, pumpkins and courgettes.",
     ],
     nutrition: ['Vitamin K'],
     art: { shape: 'long', body: '#3e7d3a', accent: '#d8efb0', leaf: false },
@@ -343,7 +343,7 @@ export const FRUITS: FruitData[] = [
     surprise: true,
     facts: [
       'An avocado is botanically a big berry with one large seed.',
-      "Avocados only start to soften after they've been picked from the tree.",
+      "Avocados only start to soften after they’ve been picked from the tree.",
       'People in Mexico were eating avocados thousands of years ago.',
     ],
     nutrition: ['Potassium', 'Folate', 'Vitamin K'],
@@ -402,8 +402,8 @@ export const FRUITS: FruitData[] = [
     popularity: 20,
     surprise: false,
     facts: [
-      "Limes slowly turn yellow if they're left on the tree long enough.",
-      "British sailors got the nickname 'limeys' from drinking lime juice on long voyages.",
+      "Limes slowly turn yellow if they’re left on the tree long enough.",
+      "British sailors got the nickname ‘limeys’ from drinking lime juice on long voyages.",
       'Limes trace back to Southeast Asia and now grow in warm places worldwide.',
     ],
     nutrition: ['Vitamin C'],
@@ -442,7 +442,7 @@ export const FRUITS: FruitData[] = [
     popularity: 22,
     surprise: false,
     facts: [
-      "A coconut isn't a true nut: botanically it's a drupe, like a peach.",
+      "A coconut isn’t a true nut: botanically it’s a drupe, like a peach.",
       'Coconuts can float across oceans and still sprout on a faraway beach.',
       'Young green coconuts are full of refreshing coconut water.',
     ],
@@ -464,7 +464,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Bell peppers are botanical fruits, with seeds tucked inside.',
       'Most green bell peppers are simply red, yellow or orange ones picked before ripening.',
-      "Unlike their chili pepper cousins, bell peppers aren't spicy at all.",
+      "Unlike their chili pepper cousins, bell peppers aren’t spicy at all.",
     ],
     nutrition: ['Vitamin C', 'Vitamin A', 'Vitamin B6'],
     art: { shape: 'pepper', body: '#e02f2f', accent: '#f9e0c0', leaf: true },
@@ -503,7 +503,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'The grapefruit was first found on the Caribbean island of Barbados in the 1700s.',
-      "It's a natural cross between a pomelo and a sweet orange.",
+      "It’s a natural cross between a pomelo and a sweet orange.",
       'Its name may come from the way the fruits hang in clusters, a bit like grapes.',
     ],
     nutrition: ['Vitamin C', 'Vitamin A'],
@@ -522,7 +522,7 @@ export const FRUITS: FruitData[] = [
     popularity: 26,
     surprise: false,
     facts: [
-      "Raspberries are hollow because their core stays on the plant when they're picked.",
+      "Raspberries are hollow because their core stays on the plant when they’re picked.",
       'Each raspberry is a cluster of tiny bead-like fruits called drupelets.',
       'Besides red, there are golden, purple and black raspberries too.',
     ],
@@ -544,7 +544,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'An eggplant is botanically a berry.',
       'Some early eggplants were small, white and egg-shaped, which inspired the name.',
-      "It's a cousin of the tomato and the potato.",
+      "It’s a cousin of the tomato and the potato.",
     ],
     nutrition: ['Fiber', 'Manganese'],
     art: { shape: 'long', body: '#4a2352', accent: '#f3ecd0', leaf: true },
@@ -582,7 +582,7 @@ export const FRUITS: FruitData[] = [
     popularity: 29,
     surprise: true,
     facts: [
-      "Fresh olives are very bitter, so they're cured in brine or salt before eating.",
+      "Fresh olives are very bitter, so they’re cured in brine or salt before eating.",
       'Green and black olives can grow on the same tree, picked at different ripeness.',
       'Some olive trees around the Mediterranean are thought to be over 1,000 years old.',
     ],
@@ -603,7 +603,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'The clementine is named after Brother Clément, who found it in Algeria around 1900.',
-      "It's a cross between a mandarin and a sweet orange.",
+      "It’s a cross between a mandarin and a sweet orange.",
       'Clementines are usually seedless and very easy to peel.',
     ],
     nutrition: ['Vitamin C', 'Folate'],
@@ -644,7 +644,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Apricots were first grown long ago in Central Asia and China.',
       'Apricots ripen early in summer, often among the first stone fruits of the year.',
-      "Dried apricots pack the fruit's flavour into a chewy bite.",
+      "Dried apricots pack the fruit’s flavour into a chewy bite.",
     ],
     nutrition: ['Vitamin A', 'Vitamin C', 'Potassium'],
     art: { shape: 'stone', body: '#f7a540', accent: '#ffd27a', leaf: true },
@@ -704,7 +704,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'One pomegranate can hold hundreds of juicy seeds called arils.',
       'Pomegranates have been grown in Iran and nearby lands for thousands of years.',
-      "The name comes from old Latin words meaning 'seeded apple'.",
+      "The name comes from old Latin words meaning ‘seeded apple’.",
     ],
     nutrition: ['Vitamin C', 'Vitamin K', 'Fiber'],
     art: { shape: 'pomegranate', body: '#b8232f', accent: '#e84a5f', leaf: true },
@@ -784,7 +784,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'A passion fruit is ripest when its purple skin starts to wrinkle.',
       'It grows on a climbing vine with spectacular, intricate flowers.',
-      "It's native to South America, around southern Brazil, Paraguay and Argentina.",
+      "It’s native to South America, around southern Brazil, Paraguay and Argentina.",
     ],
     nutrition: ['Vitamin C', 'Vitamin A', 'Fiber'],
     art: { shape: 'round', body: '#5a2a52', accent: '#f5c518', leaf: false },
@@ -824,7 +824,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Lychees have been treasured in southern China for over 2,000 years.',
       'Its bumpy red shell peels away to reveal juicy, see-through white flesh.',
-      "Lychees don't keep ripening after picking, so they're harvested fully ripe.",
+      "Lychees don’t keep ripening after picking, so they’re harvested fully ripe.",
     ],
     nutrition: ['Vitamin C', 'Copper'],
     art: { shape: 'spiky', body: '#d63a4a', accent: '#fbf3e8', leaf: true },
@@ -884,7 +884,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Dragon fruit grows on climbing cactus plants whose flowers open at night.',
       'Its flesh can be white, pink or deep magenta, speckled with tiny black seeds.',
-      "It's native to Central America, but Vietnam is now one of the biggest growers.",
+      "It’s native to Central America, but Vietnam is now one of the biggest growers.",
     ],
     nutrition: ['Vitamin C', 'Magnesium', 'Fiber'],
     art: { shape: 'dragon', body: '#e0407a', accent: '#fbf6f0', leaf: false },
@@ -903,7 +903,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Golden kiwis have smooth, almost hairless skin and sunny yellow flesh.',
-      "They're a different kind of kiwi from the fuzzy green one most people know.",
+      "They’re a different kind of kiwi from the fuzzy green one most people know.",
       'Golden kiwis taste sweeter and less sharp than green kiwis.',
     ],
     nutrition: ['Vitamin C', 'Vitamin E', 'Folate'],
@@ -943,7 +943,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'The pomelo is the biggest of all citrus fruits.',
-      "It's one of the original wild citrus species and a parent of the grapefruit.",
+      "It’s one of the original wild citrus species and a parent of the grapefruit.",
       'Its thick, spongy peel can be several centimetres deep.',
     ],
     nutrition: ['Vitamin C', 'Potassium'],
@@ -962,7 +962,7 @@ export const FRUITS: FruitData[] = [
     popularity: 48,
     surprise: false,
     facts: [
-      "Its Chinese name means 'dragon eye', because the dark seed looks like an eyeball.",
+      "Its Chinese name means ‘dragon eye’, because the dark seed looks like an eyeball.",
       'Longans are close relatives of lychees and rambutans.',
       'Dried longans are used in sweet soups and teas.',
     ],
@@ -984,7 +984,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Kumquats are eaten whole, peel and all.',
       'The peel is the sweet part, while the juicy inside is sour.',
-      "The name comes from Cantonese words meaning 'golden orange'.",
+      "The name comes from Cantonese words meaning ‘golden orange’.",
     ],
     nutrition: ['Vitamin C', 'Fiber'],
     art: { shape: 'oval', body: '#f7931e', accent: '#ffc35a', leaf: true },
@@ -1004,7 +1004,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Slice a starfruit across and every piece is a perfect five-pointed star.',
       'The whole fruit is edible, including the thin waxy skin.',
-      "It's thought to come from Southeast Asia and nearby islands.",
+      "It’s thought to come from Southeast Asia and nearby islands.",
     ],
     nutrition: ['Vitamin C', 'Fiber'],
     art: { shape: 'star', body: '#f2d03a', accent: '#fff2a0', leaf: false },
@@ -1022,7 +1022,7 @@ export const FRUITS: FruitData[] = [
     popularity: 51,
     surprise: false,
     facts: [
-      "Its name comes from the Malay word 'rambut', which means hair.",
+      "Its name comes from the Malay word ‘rambut’, which means hair.",
       'Under the soft, hairy shell is sweet white flesh, a lot like a lychee.',
       'Rambutans grow in bunches on trees in Southeast Asia.',
     ],
@@ -1044,7 +1044,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Blood oranges get their red flesh from pigments that form during cold nights.',
       'Sicily, in southern Italy, is famous for its blood oranges.',
-      "The peel is often blushed with red, a hint of what's inside.",
+      "The peel is often blushed with red, a hint of what’s inside.",
     ],
     nutrition: ['Vitamin C', 'Folate'],
     art: { shape: 'citrus', body: '#e8662a', accent: '#b8243a', leaf: true },
@@ -1063,7 +1063,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Tamarind grows in brown pods filled with sticky, sweet-sour pulp.',
-      "It's a key ingredient in many sauces, chutneys and sweets.",
+      "It’s a key ingredient in many sauces, chutneys and sweets.",
       'Tamarind trees came from tropical Africa and spread to India long ago.',
     ],
     nutrition: ['Magnesium', 'Potassium', 'Iron'],
@@ -1083,7 +1083,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Redcurrants hang in shiny little strings called strigs.',
-      "They're related to gooseberries and blackcurrants.",
+      "They’re related to gooseberries and blackcurrants.",
       'Their glossy red berries are a favourite decoration on desserts.',
     ],
     nutrition: ['Vitamin C', 'Fiber'],
@@ -1102,7 +1102,7 @@ export const FRUITS: FruitData[] = [
     popularity: 55,
     surprise: false,
     facts: [
-      "Blackcurrants have a bold flavour that's popular in cordials and jams.",
+      "Blackcurrants have a bold flavour that’s popular in cordials and jams.",
       'Growing them was banned in the USA for decades because they spread a pine tree disease.',
       'In French, blackcurrants are called cassis.',
     ],
@@ -1124,7 +1124,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Gooseberries grow on prickly bushes, so picking them takes care.',
       'Some gooseberries stay green, while others ripen red or purple.',
-      "In Britain they're a classic filling for crumbles and a pudding called a fool.",
+      "In Britain they’re a classic filling for crumbles and a pudding called a fool.",
     ],
     nutrition: ['Vitamin C', 'Fiber'],
     art: { shape: 'berry', body: '#9cc45a', accent: '#e6f2b8', leaf: false },
@@ -1163,7 +1163,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Quinces are hard and sour raw, but turn soft and rosy pink when cooked.',
-      "The word 'marmalade' comes from 'marmelo', the Portuguese word for quince.",
+      "The word ‘marmalade’ comes from ‘marmelo’, the Portuguese word for quince.",
       'A bowl of ripe quinces can perfume a whole kitchen.',
     ],
     nutrition: ['Vitamin C', 'Copper', 'Fiber'],
@@ -1183,8 +1183,8 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Asian pears stay crisp like apples, even when fully ripe.',
-      "They're often sold wrapped in a soft foam net to protect them from bruises.",
-      "'Nashi' simply means 'pear' in Japanese.",
+      "They’re often sold wrapped in a soft foam net to protect them from bruises.",
+      "‘Nashi’ simply means ‘pear’ in Japanese.",
     ],
     nutrition: ['Fiber', 'Vitamin C'],
     art: { shape: 'round', body: '#dcc08e', accent: '#fbf6e6', leaf: true },
@@ -1203,7 +1203,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Sour cherries are mostly baked into pies or made into jam and juice.',
-      "They're smaller and softer than sweet cherries.",
+      "They’re smaller and softer than sweet cherries.",
       'Sour cherries likely first grew in the lands between the Black and Caspian Seas.',
     ],
     nutrition: ['Vitamin A', 'Vitamin C'],
@@ -1223,7 +1223,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Each physalis grows inside a papery husk, like a tiny lantern.',
-      "Despite the name 'cape gooseberry', it comes from South America.",
+      "Despite the name ‘cape gooseberry’, it comes from South America.",
       'Physalis is a cousin of the tomato.',
     ],
     nutrition: ['Vitamin C', 'Vitamin A'],
@@ -1243,7 +1243,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Prickly pears grow on the edges of flat, paddle-shaped cactus pads.',
-      "Their skin has tiny hair-like spines, so they're peeled with gloves or a fork.",
+      "Their skin has tiny hair-like spines, so they’re peeled with gloves or a fork.",
       'In Mexico, both the fruit and the cactus pads are popular foods.',
     ],
     nutrition: ['Magnesium', 'Vitamin C', 'Calcium'],
@@ -1263,7 +1263,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'The Concord grape was bred in Concord, Massachusetts, in 1849.',
-      "Its skin slips right off when squeezed, so it's called a slip-skin grape.",
+      "Its skin slips right off when squeezed, so it’s called a slip-skin grape.",
       'Concord grapes give classic grape jelly and grape juice their flavour.',
     ],
     nutrition: ['Vitamin C', 'Vitamin K'],
@@ -1362,9 +1362,9 @@ export const FRUITS: FruitData[] = [
     popularity: 68,
     surprise: false,
     facts: [
-      "Durian is famous for its powerful smell, and it's banned on some trains and in hotels.",
-      "Fans call it the 'king of fruits' for its rich, custard-like flesh.",
-      "A durian's thorny husk is tough enough that people often wear gloves to open it.",
+      "Durian is famous for its powerful smell, and it’s banned on some trains and in hotels.",
+      "Fans call it the ‘king of fruits’ for its rich, custard-like flesh.",
+      "A durian’s thorny husk is tough enough that people often wear gloves to open it.",
     ],
     nutrition: ['Potassium', 'Vitamin C', 'Vitamin B6'],
     art: { shape: 'spiky', body: '#8f9a3a', accent: '#f5d76e', leaf: false },
@@ -1382,7 +1382,7 @@ export const FRUITS: FruitData[] = [
     popularity: 69,
     surprise: false,
     facts: [
-      "Mangosteen is often called the 'queen of fruits'.",
+      "Mangosteen is often called the ‘queen of fruits’.",
       'The flower-shaped mark on its base usually matches the number of segments inside.',
       'Its thick purple rind can stain fingers and clothes.',
     ],
@@ -1444,7 +1444,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Its bright orange skin is covered in little horns.',
       'Inside is lime-green jelly that tastes a bit like cucumber, banana and lime.',
-      "It grows wild in the Kalahari Desert, where it's a precious source of water.",
+      "It grows wild in the Kalahari Desert, where it’s a precious source of water.",
     ],
     nutrition: ['Vitamin C', 'Magnesium', 'Iron'],
     art: { shape: 'spiky', body: '#f2922a', accent: '#8fc64a', leaf: false },
@@ -1503,7 +1503,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Sapodilla has a malty flavour that people compare to caramel and pear.',
-      "The tree's milky sap, called chicle, was once the main base of chewing gum.",
+      "The tree’s milky sap, called chicle, was once the main base of chewing gum.",
       'In India, sapodilla is known as chikoo.',
     ],
     nutrition: ['Fiber', 'Vitamin C'],
@@ -1562,8 +1562,8 @@ export const FRUITS: FruitData[] = [
     popularity: 78,
     surprise: false,
     facts: [
-      "Carob pods have a naturally sweet pulp that's often used a bit like cocoa.",
-      "The word 'carat', used for weighing gems, comes from the Greek name for carob seeds.",
+      "Carob pods have a naturally sweet pulp that’s often used a bit like cocoa.",
+      "The word ‘carat’, used for weighing gems, comes from the Greek name for carob seeds.",
       'Carob trees grow around the Mediterranean and can live for centuries.',
     ],
     nutrition: ['Calcium', 'Fiber', 'Potassium'],
@@ -1582,7 +1582,7 @@ export const FRUITS: FruitData[] = [
     popularity: 79,
     surprise: false,
     facts: [
-      "Soursop's flavour is often compared to pineapple, strawberry and citrus mixed together.",
+      "Soursop’s flavour is often compared to pineapple, strawberry and citrus mixed together.",
       'Its spiky green skin looks fierce, but the spikes are soft.',
       'A single soursop can weigh several kilograms.',
     ],
@@ -1603,8 +1603,8 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'When ripe, a sugar apple breaks apart easily into knobbly segments.',
-      "It's a close cousin of the cherimoya and the soursop.",
-      "In India it's called sitaphal and is a favourite autumn treat.",
+      "It’s a close cousin of the cherimoya and the soursop.",
+      "In India it’s called sitaphal and is a favourite autumn treat.",
     ],
     nutrition: ['Vitamin C', 'Vitamin B6', 'Fiber'],
     art: { shape: 'round', body: '#9cbf6a', accent: '#fbf5e6', leaf: true },
@@ -1623,8 +1623,8 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Amla is a pale green fruit with six faint stripes running down its sides.',
-      "It's so sour that it's often pickled, candied or made into chutney.",
-      "Despite its nickname, the Indian gooseberry isn't related to gooseberries.",
+      "It’s so sour that it’s often pickled, candied or made into chutney.",
+      "Despite its nickname, the Indian gooseberry isn’t related to gooseberries.",
     ],
     nutrition: ['Vitamin C', 'Fiber'],
     art: { shape: 'round', body: '#b8d070', accent: '#eef5c8', leaf: false },
@@ -1662,7 +1662,7 @@ export const FRUITS: FruitData[] = [
     popularity: 83,
     surprise: false,
     facts: [
-      "Wax apples are bell-shaped, with shiny skin that looks like it's coated in wax.",
+      "Wax apples are bell-shaped, with shiny skin that looks like it’s coated in wax.",
       'Their crisp, watery flesh is very refreshing on a hot day.',
       'Taiwan is famous for growing deep red wax apples.',
     ],
@@ -1683,7 +1683,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Calamansi is a tiny, very sour citrus found everywhere in Filipino cooking.',
-      "It's green outside but bright orange inside.",
+      "It’s green outside but bright orange inside.",
       'Its juice is often squeezed over noodles and grilled food.',
     ],
     nutrition: ['Vitamin C'],
@@ -1743,8 +1743,8 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Greengages are green plums that many people call the sweetest plums of all.',
-      "In France they're called reine-claude, after a queen who lived in the 1500s.",
-      "They stay green even when they're perfectly ripe.",
+      "In France they’re called reine-claude, after a queen who lived in the 1500s.",
+      "They stay green even when they’re perfectly ripe.",
     ],
     nutrition: ['Vitamin C', 'Vitamin K'],
     art: { shape: 'round', body: '#9cc05a', accent: '#f2f0a0', leaf: true },
@@ -1762,8 +1762,8 @@ export const FRUITS: FruitData[] = [
     popularity: 88,
     surprise: false,
     facts: [
-      "Most huckleberries are picked in the wild because they're hard to farm.",
-      "They're a favourite food of bears in the mountains of North America.",
+      "Most huckleberries are picked in the wild because they’re hard to farm.",
+      "They’re a favourite food of bears in the mountains of North America.",
       'Huckleberries look like small blueberries but have a stronger flavour.',
     ],
     nutrition: ['Vitamin C', 'Fiber'],
@@ -1803,7 +1803,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'The citron is one of the original citrus fruits and a parent of the lemon.',
-      "It's mostly thick, fragrant peel with very little juice inside.",
+      "It’s mostly thick, fragrant peel with very little juice inside.",
       'Candied citron peel is a classic ingredient in fruitcakes and festive breads.',
     ],
     nutrition: ['Vitamin C', 'Fiber'],
@@ -1843,7 +1843,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Granadilla has a hard, shiny orange shell that protects grey, jelly-like pulp.',
-      "It's a sweeter, milder relative of the purple passion fruit.",
+      "It’s a sweeter, milder relative of the purple passion fruit.",
       'Granadilla grows on climbing vines in the Andes mountains.',
     ],
     nutrition: ['Vitamin C', 'Fiber'],
@@ -1963,7 +1963,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Sea buckthorn berries pack tightly along thorny branches.',
-      "They're so sour that they're usually made into juice, jam or syrup.",
+      "They’re so sour that they’re usually made into juice, jam or syrup.",
       'The shrubs can grow in sandy, salty soil by the sea.',
     ],
     nutrition: ['Vitamin C', 'Vitamin E'],
@@ -1984,7 +1984,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Cloudberries grow in Arctic bogs and are almost never farmed.',
       'They change from red to golden amber as they ripen.',
-      "Finland's two-euro coin shows a cloudberry plant.",
+      "Finland’s two-euro coin shows a cloudberry plant.",
     ],
     nutrition: ['Vitamin C', 'Vitamin E'],
     art: { shape: 'bramble', body: '#f2a040', accent: '#ffd27a', leaf: true },
@@ -2002,7 +2002,7 @@ export const FRUITS: FruitData[] = [
     popularity: 100,
     surprise: false,
     facts: [
-      "Saskatoons look like blueberries, but they're tiny pomes, like apples.",
+      "Saskatoons look like blueberries, but they’re tiny pomes, like apples.",
       'The Canadian city of Saskatoon is named after this berry.',
       'Indigenous peoples of the plains used them in pemmican, a long-lasting travel food.',
     ],
@@ -2044,7 +2044,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Dried barberries, called zereshk, add a sour sparkle to Persian rice dishes.',
       'Barberries grow on thorny shrubs and hang in bright red strings.',
-      "Iran grows most of the world's edible barberries.",
+      "Iran grows most of the world’s edible barberries.",
     ],
     nutrition: ['Vitamin C'],
     art: { shape: 'cluster', body: '#d0202e', accent: '#ff6a6a', leaf: true },
@@ -2082,7 +2082,7 @@ export const FRUITS: FruitData[] = [
     popularity: 104,
     surprise: false,
     facts: [
-      "Pepino tastes like a mix of melon and cucumber, but it's related to tomatoes.",
+      "Pepino tastes like a mix of melon and cucumber, but it’s related to tomatoes.",
       'Its creamy skin is streaked with purple stripes.',
       'Pepinos grow on small bushes that come from the Andes.',
     ],
@@ -2124,7 +2124,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'The pawpaw is the largest edible fruit native to North America.',
       'It tastes like a tropical mix of banana and mango, yet grows in cool forests.',
-      "Pawpaws bruise easily, so they're rarely seen in shops.",
+      "Pawpaws bruise easily, so they’re rarely seen in shops.",
     ],
     nutrition: ['Vitamin C', 'Magnesium', 'Manganese'],
     art: { shape: 'oval', body: '#7aa040', accent: '#f7d070', leaf: false },
@@ -2144,7 +2144,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'It looks like a bumpy strawberry but grows on an evergreen Mediterranean tree.',
       'Its fruit takes about a year to ripen, so flowers and fruit appear together.',
-      "A bear reaching for this tree's fruit appears on Madrid's coat of arms.",
+      "A bear reaching for this tree’s fruit appears on Madrid’s coat of arms.",
     ],
     nutrition: ['Vitamin C', 'Fiber'],
     art: { shape: 'berry', body: '#e0402a', accent: '#f7b040', leaf: true },
@@ -2163,7 +2163,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Acerola looks like a small cherry but belongs to a completely different plant family.',
-      "It's one of the richest natural sources of vitamin C.",
+      "It’s one of the richest natural sources of vitamin C.",
       'Acerolas are soft and spoil fast, so most are made into juice or powder.',
     ],
     nutrition: ['Vitamin C', 'Vitamin A'],
@@ -2184,7 +2184,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Mamey sapote has rough brown skin and bright salmon-orange flesh.',
       'Its flavour is often compared to sweet potato, pumpkin pie and almond.',
-      "It's a much-loved milkshake fruit in Cuba and Mexico.",
+      "It’s a much-loved milkshake fruit in Cuba and Mexico.",
     ],
     nutrition: ['Vitamin B6', 'Vitamin C', 'Vitamin E'],
     art: { shape: 'oval', body: '#8a5a3a', accent: '#f2783a', leaf: false },
@@ -2263,7 +2263,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Tejocotes are Mexican hawthorn fruits that look like tiny crab apples.',
-      "They're a classic part of ponche, a warm fruit punch served at Christmas in Mexico.",
+      "They’re a classic part of ponche, a warm fruit punch served at Christmas in Mexico.",
       'Tejocotes are also placed on altars for the Day of the Dead.',
     ],
     nutrition: ['Vitamin C'],
@@ -2282,7 +2282,7 @@ export const FRUITS: FruitData[] = [
     popularity: 114,
     surprise: false,
     facts: [
-      "Ripe noni has such a strong smell that it's nicknamed cheese fruit.",
+      "Ripe noni has such a strong smell that it’s nicknamed cheese fruit.",
       'Noni grows on beaches and coasts across the Pacific Islands.',
       'It was one of the plants carried by early Polynesian voyagers in their canoes.',
     ],
@@ -2403,7 +2403,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Davidson plums are very sour, dark purple fruits from Australian rainforests.',
-      "The fruit grows straight out of the tree's trunk and branches.",
+      "The fruit grows straight out of the tree’s trunk and branches.",
       'Their deep red flesh makes vivid jams and sauces.',
     ],
     nutrition: ['Vitamin C'],
@@ -2423,7 +2423,7 @@ export const FRUITS: FruitData[] = [
     surprise: false,
     facts: [
       'Riberries have a tart taste with hints of clove and cinnamon.',
-      "They're a type of lilly pilly, a family of Australian rainforest trees.",
+      "They’re a type of lilly pilly, a family of Australian rainforest trees.",
       'Riberries are eaten fresh or made into jams and sauces.',
     ],
     nutrition: ['Vitamin C'],
@@ -2482,8 +2482,8 @@ export const FRUITS: FruitData[] = [
     popularity: 124,
     surprise: false,
     facts: [
-      "Ackee is Jamaica's national fruit, though it first came from West Africa.",
-      "Ackee and saltfish is Jamaica's national dish.",
+      "Ackee is Jamaica’s national fruit, though it first came from West Africa.",
+      "Ackee and saltfish is Jamaica’s national dish.",
       'Only the creamy yellow flesh is eaten, and only after the pod opens on its own.',
     ],
     nutrition: ['Vitamin C'],
@@ -2502,7 +2502,7 @@ export const FRUITS: FruitData[] = [
     popularity: 125,
     surprise: false,
     facts: [
-      "Jabuticaba fruits grow straight out of the tree's trunk.",
+      "Jabuticaba fruits grow straight out of the tree’s trunk.",
       'They look like dark grapes and have juicy white flesh.',
       'Once picked, jabuticabas spoil within a few days, so they rarely travel.',
     ],
@@ -2524,7 +2524,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Cupuaçu is a close relative of the cacao tree, which gives us chocolate.',
       'Its creamy white pulp has a tropical flavour often compared to chocolate and pineapple.',
-      "It's a much-loved fruit in the Brazilian Amazon.",
+      "It’s a much-loved fruit in the Brazilian Amazon.",
     ],
     nutrition: ['Vitamin C', 'Fiber'],
     art: { shape: 'oval', body: '#7a5030', accent: '#f5efe0', leaf: false },
@@ -2604,7 +2604,7 @@ export const FRUITS: FruitData[] = [
     facts: [
       'Bush tomato, or kutjera, is a tiny desert relative of the tomato.',
       'It dries naturally on the plant into a raisin-like fruit used as a spice.',
-      "Only a few bush tomato species are edible, so it's gathered by people who know them.",
+      "Only a few bush tomato species are edible, so it’s gathered by people who know them.",
     ],
     nutrition: ['Potassium'],
     art: { shape: 'berry', body: '#8a5a2a', accent: '#e8c070', leaf: false },
