@@ -73,6 +73,7 @@ test('progress shows done vs to-discover, the rainbow, regions, calendar and ide
   await onboard(page, ['Banana', 'Strawberry']);
   await page.getByRole('button', { name: 'Log Strawberry' }).click();
   await page.getByRole('button', { name: 'Add Strawberry' }).click();
+  await expect(page.getByText(/^Strawberry logged/)).toBeVisible();
   await page.goto('/progress');
   await expect(page.getByText('2 discovered')).toBeVisible();
   await expect(page.getByRole('img', { name: /Colours eaten this week: Red/ })).toBeVisible();

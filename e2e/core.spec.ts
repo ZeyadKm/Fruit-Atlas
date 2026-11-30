@@ -80,6 +80,8 @@ test('data survives a reload and the app works offline', async ({ page, context 
   await onboard(page, ['Banana']);
   await page.getByRole('button', { name: 'Log Banana' }).click();
   await page.getByRole('button', { name: 'Add Banana' }).click();
+  // Wait until the log is saved (its row appears) before reloading.
+  await expect(page.getByRole('button', { name: /Edit Banana/ })).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Edit Banana' })).toBeVisible();
