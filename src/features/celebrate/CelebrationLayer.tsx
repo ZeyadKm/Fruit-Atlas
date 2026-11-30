@@ -5,6 +5,7 @@ import { CATALOG_SIZE, getFruit } from '../../catalog';
 import { RARITIES } from '../../catalog/types';
 import { haptic } from '../../lib/haptics';
 import { playSound } from '../../lib/sound';
+import { undoLogs } from '../../state/actions';
 import { useCelebrations, type Celebration } from '../../state/celebrations';
 import { RarityChip } from '../../ui/RarityChip';
 import { Medal } from '../../ui/Medal';
@@ -113,6 +114,18 @@ function Discovery({ c }: { c: Extract<Celebration, { kind: 'discovery' }> }) {
           #{c.n} of {CATALOG_SIZE} in your Atlas{c.xp ? ` · +${c.xp} XP` : ''}
         </p>
         {fruit.facts[0] && <p className="mt-2 text-white/80">{fruit.facts[0]}</p>}
+        {c.undoIds && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              void undoLogs(c.undoIds!);
+            }}
+            className="mt-4 min-h-11 rounded-full px-4 text-sm font-semibold text-white/85 underline underline-offset-2"
+          >
+            Logged by mistake? Undo
+          </button>
+        )}
       </m.div>
     </>
   );

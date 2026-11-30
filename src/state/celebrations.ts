@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 export type Celebration =
-  | { kind: 'discovery'; fruitId: string; n: number; xp?: number }
+  | { kind: 'discovery'; fruitId: string; n: number; xp?: number; /** Entries to remove if the user taps Undo on the reveal. */ undoIds?: string[] }
   | { kind: 'level'; level: number; rank?: string; rankEmoji?: string }
   | { kind: 'achievement'; ids: { id: string; tier: string; name: string }[]; big: boolean }
   | { kind: 'goal'; servings: number; goal: number };

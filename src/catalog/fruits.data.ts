@@ -147,7 +147,7 @@ export const FRUITS: FruitData[] = [
       'Some Europeans once grew tomato plants only for decoration, not for eating.',
     ],
     nutrition: ['Vitamin C', 'Potassium', 'Vitamin K'],
-    art: { shape: 'round', body: '#e33b2e', accent: '#ffb3a0', leaf: true },
+    art: { shape: 'tomato', body: '#e33b2e', accent: '#ffb3a0', leaf: true },
   },
   {
     id: 'mango',
@@ -247,7 +247,7 @@ export const FRUITS: FruitData[] = [
       'Peaches are cousins of almonds, plums and cherries.',
     ],
     nutrition: ['Vitamin C', 'Vitamin A', 'Potassium'],
-    art: { shape: 'round', body: '#f7a35c', accent: '#ffd9a0', leaf: true },
+    art: { shape: 'stone', body: '#f7a35c', accent: '#ffd9a0', leaf: true },
   },
   {
     id: 'cucumber',
@@ -307,7 +307,7 @@ export const FRUITS: FruitData[] = [
       'In Japan, spring picnics under cherry blossoms are called hanami.',
     ],
     nutrition: ['Vitamin C', 'Potassium'],
-    art: { shape: 'berry', body: '#b3122e', accent: '#e85a6a', leaf: true },
+    art: { shape: 'cherry', body: '#b3122e', accent: '#e85a6a', leaf: true },
   },
   {
     id: 'blueberry',
@@ -367,7 +367,7 @@ export const FRUITS: FruitData[] = [
       'The fuzzy skin is edible, though most people scoop out the green flesh.',
     ],
     nutrition: ['Vitamin C', 'Vitamin K', 'Fiber'],
-    art: { shape: 'oval', body: '#8b6a3e', accent: '#7cc242', leaf: false },
+    art: { shape: 'kiwi', body: '#8b6a3e', accent: '#7cc242', leaf: false },
   },
   {
     id: 'plum',
@@ -387,7 +387,7 @@ export const FRUITS: FruitData[] = [
       'Plums can be red, purple, yellow or green on the outside.',
     ],
     nutrition: ['Vitamin C', 'Vitamin K'],
-    art: { shape: 'round', body: '#6b2a63', accent: '#f2c14e', leaf: true },
+    art: { shape: 'stone', body: '#6b2a63', accent: '#f2c14e', leaf: true },
   },
   {
     id: 'lime',
@@ -467,7 +467,7 @@ export const FRUITS: FruitData[] = [
       "Unlike their chili pepper cousins, bell peppers aren't spicy at all.",
     ],
     nutrition: ['Vitamin C', 'Vitamin A', 'Vitamin B6'],
-    art: { shape: 'round', body: '#e02f2f', accent: '#f9e0c0', leaf: true },
+    art: { shape: 'pepper', body: '#e02f2f', accent: '#f9e0c0', leaf: true },
   },
   {
     id: 'cantaloupe',
@@ -567,7 +567,7 @@ export const FRUITS: FruitData[] = [
       'Pumpkin seeds are edible and tasty when roasted.',
     ],
     nutrition: ['Vitamin A', 'Vitamin C', 'Potassium'],
-    art: { shape: 'round', body: '#f0811e', accent: '#ffbf6a', leaf: true },
+    art: { shape: 'pumpkin', body: '#f0811e', accent: '#ffbf6a', leaf: true },
   },
   {
     id: 'olive',
@@ -627,7 +627,7 @@ export const FRUITS: FruitData[] = [
       'Like peaches, nectarines come with yellow or white flesh.',
     ],
     nutrition: ['Vitamin C', 'Vitamin A', 'Potassium'],
-    art: { shape: 'round', body: '#e0533a', accent: '#ffcf6e', leaf: true },
+    art: { shape: 'stone', body: '#e0533a', accent: '#ffcf6e', leaf: true },
   },
   {
     id: 'apricot',
@@ -647,7 +647,7 @@ export const FRUITS: FruitData[] = [
       "Dried apricots pack the fruit's flavour into a chewy bite.",
     ],
     nutrition: ['Vitamin A', 'Vitamin C', 'Potassium'],
-    art: { shape: 'round', body: '#f7a540', accent: '#ffd27a', leaf: true },
+    art: { shape: 'stone', body: '#f7a540', accent: '#ffd27a', leaf: true },
   },
   {
     id: 'blackberry',
@@ -707,7 +707,7 @@ export const FRUITS: FruitData[] = [
       "The name comes from old Latin words meaning 'seeded apple'.",
     ],
     nutrition: ['Vitamin C', 'Vitamin K', 'Fiber'],
-    art: { shape: 'round', body: '#b8232f', accent: '#e84a5f', leaf: true },
+    art: { shape: 'pomegranate', body: '#b8232f', accent: '#e84a5f', leaf: true },
   },
   {
     id: 'date',
@@ -727,7 +727,7 @@ export const FRUITS: FruitData[] = [
       'Dates are a traditional food for breaking the fast during Ramadan.',
     ],
     nutrition: ['Potassium', 'Fiber', 'Copper'],
-    art: { shape: 'oval', body: '#7a4a26', accent: '#c98a4a', leaf: false },
+    art: { shape: 'date', body: '#7a4a26', accent: '#c98a4a', leaf: false },
   },
   {
     id: 'cranberry',
@@ -867,7 +867,7 @@ export const FRUITS: FruitData[] = [
       'In Japan, persimmons are hung up and dried into a treat called hoshigaki.',
     ],
     nutrition: ['Vitamin A', 'Vitamin C', 'Fiber'],
-    art: { shape: 'round', body: '#f37b1f', accent: '#ffb25a', leaf: true },
+    art: { shape: 'persimmon', body: '#f37b1f', accent: '#ffb25a', leaf: true },
   },
   {
     id: 'dragon-fruit',
@@ -907,7 +907,7 @@ export const FRUITS: FruitData[] = [
       'Golden kiwis taste sweeter and less sharp than green kiwis.',
     ],
     nutrition: ['Vitamin C', 'Vitamin E', 'Folate'],
-    art: { shape: 'oval', body: '#9a7040', accent: '#f2d43a', leaf: false },
+    art: { shape: 'kiwi', body: '#9a7040', accent: '#f2d43a', leaf: false },
   },
   {
     id: 'jackfruit',
@@ -1207,7 +1207,7 @@ export const FRUITS: FruitData[] = [
       'Sour cherries likely first grew in the lands between the Black and Caspian Seas.',
     ],
     nutrition: ['Vitamin A', 'Vitamin C'],
-    art: { shape: 'berry', body: '#c01b2a', accent: '#f06a70', leaf: true },
+    art: { shape: 'cherry', body: '#c01b2a', accent: '#f06a70', leaf: true },
   },
   {
     id: 'physalis',
@@ -1387,7 +1387,7 @@ export const FRUITS: FruitData[] = [
       'Its thick purple rind can stain fingers and clothes.',
     ],
     nutrition: ['Fiber', 'Vitamin C', 'Folate'],
-    art: { shape: 'round', body: '#4a1f3d', accent: '#f8f4ec', leaf: true },
+    art: { shape: 'mangosteen', body: '#4a1f3d', accent: '#f8f4ec', leaf: true },
   },
   {
     id: 'cherimoya',
@@ -1727,7 +1727,7 @@ export const FRUITS: FruitData[] = [
       'Damson trees are a traditional sight in English hedgerows and orchards.',
     ],
     nutrition: ['Vitamin C', 'Fiber'],
-    art: { shape: 'round', body: '#3a2a5a', accent: '#d8c040', leaf: true },
+    art: { shape: 'stone', body: '#3a2a5a', accent: '#d8c040', leaf: true },
   },
   {
     id: 'greengage',

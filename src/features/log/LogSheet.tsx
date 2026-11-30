@@ -9,7 +9,7 @@ import { dayChipLabel, recentDays, todayKey } from '../../lib/day';
 import { discoveredIds, quickPicks } from '../../state/derive';
 import { useLogs } from '../../state/hooks';
 import { useLogSheet } from '../../state/ui';
-import { formatServings, logFruit, removeLog, saveLogEdit } from '../../state/actions';
+import { formatServings, logFruit, logFruits, removeLog, saveLogEdit } from '../../state/actions';
 import { RarityChip } from '../../ui/RarityChip';
 import { Sheet } from '../../ui/Sheet';
 
@@ -30,7 +30,17 @@ function LogSheetBody() {
   const [fruitId, setFruitId] = useState<string | null>(preset);
   const fruit = fruitId ? getFruit(fruitId) : undefined;
 
-  if (!fruit) return <PickStep logs={logs} onPick={setFruitId} />;
+  if (!fruit)
+    return (
+      <PickStep
+        logs={logs}
+        onPick={setFruitId}
+        onPickMany={(ids, day) => {
+          close();
+          void logFruits(ids.map((id) => ({ fruitId: id, servings: 1, form: 'fresh', eatenDay: day })));
+        }}
+      />
+    );
   return (
     <DetailsStep
       key={fruit.id}
@@ -44,8 +54,12 @@ function LogSheetBody() {
 
 /* ---------------- Step 1: choose a fruit ---------------- */
 
-function PickStep({ logs, onPick }: { logs: LogEntry[]; onPick: (id: string) => void }) {
+function PickStep({ logs, onPick, onPickMany }: { logs: LogEntry[]; onPick: (id: string) => void; onPickMany: (ids: string[], day: string) => void }) {
   const [q, setQ] = useState('');
+  const [multi, setMulti] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [multiDay, setMultiDay] = useState(todayKey());
+  const toggle = (id: string) => setSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   const discovered = useMemo(() => discoveredIds(logs), [logs]);
   const picks = useMemo(() => quickPicks(logs), [logs]);
   const results = useMemo(() => {
@@ -68,7 +82,20 @@ function PickStep({ logs, onPick }: { logs: LogEntry[]; onPick: (id: string) => 
 
   return (
     <div className="flex min-h-[60dvh] flex-col px-4 pt-3">
-      <h2 className="font-display text-xl font-semibold">What did you eat?</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-display text-xl font-semibold">What did you eat?</h2>
+        <button
+          type="button"
+          aria-pressed={multi}
+          onClick={() => {
+            setMulti(!multi);
+            setSelected([]);
+          }}
+          className={`min-h-10 shrink-0 rounded-full border px-3 text-sm font-semibold ${multi ? 'border-leaf bg-leaf-soft text-ink' : 'border-line text-ink-2'}`}
+        >
+          {multi ? '✓ Picking several' : 'Pick several'}
+        </button>
+      </div>
       <label className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-bg px-3 focus-within:border-primary">
         <span aria-hidden className="text-ink-2">⌕</span>
         <input
@@ -88,9 +115,9 @@ function PickStep({ logs, onPick }: { logs: LogEntry[]; onPick: (id: string) => 
         )}
       </label>
       <p className="mt-4 mb-2 text-xs font-bold uppercase tracking-wide text-ink-2">
-        {q.trim() ? `${results.length} match${results.length === 1 ? '' : 'es'}` : 'Your usual fruits'}
+        {q.trim() ? `${results.length} match${results.length === 1 ? '' : 'es'}` : multi ? 'Tap every fruit you had' : 'Your usual fruits'}
       </p>
-      {q.trim() && results.length === 0 ? (
+      {q.trim() && results.length === 0 && !multi ? (
         <div className="py-4">
           <p className="text-center text-ink-2">No fruit called “{q.trim()}” in the Atlas yet.</p>
           {q.trim().length >= 2 && (
@@ -123,21 +150,28 @@ function PickStep({ logs, onPick }: { logs: LogEntry[]; onPick: (id: string) => 
             const f = getFruit(id);
             if (!f) return null;
             const isNew = isCatalogFruit(id) && !discovered.has(id);
+            const on = selected.includes(id);
             return (
               <li key={id}>
                 <button
                   type="button"
-                  onClick={() => onPick(id)}
-                  className="relative flex w-full flex-col items-center rounded-2xl p-1.5 active:bg-surface-2"
+                  onClick={() => (multi ? toggle(id) : onPick(id))}
+                  aria-pressed={multi ? on : undefined}
+                  className={`relative flex w-full flex-col items-center rounded-2xl border-2 p-1.5 active:bg-surface-2 ${on ? 'border-leaf bg-leaf-soft' : 'border-transparent'}`}
                   aria-label={`${f.name}${isNew ? ', new to your Atlas' : ''}`}
                 >
                   <div className="size-14">
                     <FruitArt art={f.art} />
                   </div>
                   <span className="mt-0.5 w-full truncate text-center text-[12px] font-semibold leading-tight">{f.name}</span>
-                  {isNew && (
+                  {isNew && !on && (
                     <span className="absolute top-0.5 right-0.5 rounded-full bg-gold-soft px-1.5 text-[10px] font-bold text-gold">
                       NEW
+                    </span>
+                  )}
+                  {on && (
+                    <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-leaf text-[11px] font-bold text-surface" aria-hidden>
+                      ✓
                     </span>
                   )}
                 </button>
@@ -145,6 +179,26 @@ function PickStep({ logs, onPick }: { logs: LogEntry[]; onPick: (id: string) => 
             );
           })}
         </ul>
+      )}
+      {multi && (
+        <div className="sticky bottom-0 -mx-4 mt-auto border-t border-line bg-surface px-4 pt-3 pb-2">
+          <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4" role="radiogroup" aria-label="When">
+            {recentDays(3).map((d) => (
+              <button key={d} type="button" role="radio" aria-checked={multiDay === d} onClick={() => setMultiDay(d)} className={`min-h-10 shrink-0 rounded-full border px-3 text-sm font-semibold ${multiDay === d ? 'border-primary bg-primary-soft' : 'border-line text-ink-2'}`}>
+                {dayChipLabel(d)}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            disabled={selected.length === 0}
+            onClick={() => onPickMany(selected, multiDay)}
+            className="mt-2 min-h-14 w-full rounded-2xl bg-primary font-display text-lg font-semibold text-primary-ink shadow-card disabled:opacity-50"
+          >
+            {selected.length ? `Add ${selected.length} fruit${selected.length === 1 ? '' : 's'}` : 'Tap fruits to add them'}
+          </button>
+          <p className="mt-1 text-center text-xs text-ink-2">1 fresh serving each. Edit any of them afterwards.</p>
+        </div>
       )}
     </div>
   );

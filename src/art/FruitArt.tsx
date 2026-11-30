@@ -33,7 +33,20 @@ const TOP: Record<Shape, [number, number]> = {
   long: [70, 16],
   pod: [22, 46],
   dragon: [50, 22],
+  tomato: [50, 30],
+  pepper: [50, 30],
+  pomegranate: [50, 20],
+  cherry: [58, 18],
+  pumpkin: [50, 30],
+  persimmon: [50, 32],
+  stone: [52, 25],
+  date: [50, 22],
+  kiwi: [50, 22],
+  mangosteen: [50, 30],
 };
+
+/** Shapes that draw their own top (calyx, stem, crown), so the generic leaf is skipped. */
+const OWN_TOP = new Set<Shape>(['pineapple', 'tomato', 'pepper', 'pomegranate', 'cherry', 'pumpkin', 'persimmon', 'date', 'kiwi', 'mangosteen']);
 
 /**
  * Original procedural fruit illustration. One soft, flat style for every fruit:
@@ -49,7 +62,7 @@ export function FruitArt({ art, silhouette = false, size = '100%', className, ti
   const accent = sil ? 'var(--silhouette-2)' : art.accent;
   const outline = sil ? 'var(--silhouette-2)' : shade(art.body, 0.38);
 
-  const { path, detail } = shapeParts(art.shape, { body, dark, accent, outline, sil });
+  const { path, detail, top } = shapeParts(art.shape, { body, dark, accent, outline, sil });
   const [tx, ty] = TOP[art.shape];
 
   return (
@@ -79,7 +92,8 @@ export function FruitArt({ art, silhouette = false, size = '100%', className, ti
           <ellipse cx="36" cy="38" rx="11" ry="7" fill="#fff" opacity="0.32" transform="rotate(-30 36 38)" />
         </g>
       )}
-      {art.leaf && art.shape !== 'pineapple' && <Leaf x={tx} y={ty} sil={sil} />}
+      {top}
+      {art.leaf && !OWN_TOP.has(art.shape) && <Leaf x={tx} y={ty} sil={sil} />}
     </svg>
   );
 }
@@ -105,7 +119,10 @@ interface Paint {
   sil: boolean;
 }
 
-function shapeParts(shape: Shape, p: Paint): { path: ReactNode; detail: ReactNode } {
+function shapeParts(shape: Shape, p: Paint): { path: ReactNode; detail: ReactNode; top?: ReactNode } {
+  const green = p.sil ? 'var(--silhouette-2)' : LEAF;
+  const greenDark = p.sil ? 'var(--silhouette-2)' : LEAF_DARK;
+  const stem = p.sil ? 'var(--silhouette-2)' : STEM;
   switch (shape) {
     case 'round':
       return {
@@ -245,6 +262,134 @@ function shapeParts(shape: Shape, p: Paint): { path: ReactNode; detail: ReactNod
       return {
         path: <path d="M14 48 C20 40 32 44 40 40 C50 34 60 40 70 38 C80 36 88 42 88 50 C88 58 80 62 70 60 C60 58 50 66 40 62 C30 58 20 62 14 56 C12 53 12 51 14 48Z" />,
         detail: <g fill={p.dark} opacity="0.35">{dots([[30, 51], [44, 50], [58, 49], [72, 49]], 4)}</g>,
+      };
+    case 'tomato':
+      return {
+        path: <path d="M50 34 C70 30 86 42 85 60 C84 78 68 88 50 88 C32 88 16 78 15 60 C14 42 30 30 50 34Z" />,
+        detail: (
+          <g stroke={p.dark} strokeWidth="1.4" fill="none" opacity="0.35">
+            <path d="M38 36 C30 50 30 72 38 86 M62 36 C70 50 70 72 62 86" />
+          </g>
+        ),
+        top: (
+          <g>
+            <path d="M50 30 v-7" stroke={greenDark} strokeWidth="3" strokeLinecap="round" />
+            <path d="M50 36 l4 -6 l9 -3 l-6 7 l10 3 l-11 1 l2 8 l-8 -6 l-8 6 l2 -8 l-11 -1 l10 -3 l-6 -7 l9 3z" fill={green} stroke={greenDark} strokeWidth="1" strokeLinejoin="round" />
+          </g>
+        ),
+      };
+    case 'pepper':
+      return {
+        path: <path d="M30 36 C30 30 40 28 50 32 C60 28 70 30 70 36 C80 40 82 56 78 70 C76 82 66 88 58 86 C55 90 45 90 42 86 C34 88 24 82 22 70 C18 56 20 40 30 36Z" />,
+        detail: (
+          <g stroke={p.dark} strokeWidth="1.8" fill="none" opacity="0.45">
+            <path d="M42 36 C38 54 38 72 42 86 M58 36 C62 54 62 72 58 86" />
+          </g>
+        ),
+        top: (
+          <g>
+            <ellipse cx="50" cy="33" rx="11" ry="4.5" fill={green} />
+            <path d="M50 32 c0 -7 3 -11 10 -13" stroke={greenDark} strokeWidth="5" fill="none" strokeLinecap="round" />
+          </g>
+        ),
+      };
+    case 'pomegranate':
+      return {
+        path: <path d="M41 33 L38 19 L45 25 L50 16 L55 25 L62 19 L59 33 C74 36 84 46 83 62 C82 78 68 88 50 88 C32 88 18 78 17 62 C16 46 26 36 41 33Z" />,
+        detail: (
+          <g fill={p.accent} opacity="0.35">
+            {dots([[40, 60], [50, 66], [60, 60], [45, 74], [56, 74]], 2.2)}
+          </g>
+        ),
+      };
+    case 'cherry':
+      return {
+        path: (
+          <g>
+            <circle cx="35" cy="68" r="17" />
+            <circle cx="66" cy="72" r="16" />
+          </g>
+        ),
+        detail: <g fill="#fff" opacity="0.25">{dots([[29, 62], [60, 66]], 3.5)}</g>,
+        top: (
+          <g fill="none" stroke={stem} strokeWidth="2.5" strokeLinecap="round">
+            <path d="M36 52 Q42 30 58 18" />
+            <path d="M65 57 Q62 36 58 18" />
+            <path d="M58 18 c6 -8 16 -8 20 -3 c-5 6 -14 7 -20 3z" fill={green} stroke="none" />
+          </g>
+        ),
+      };
+    case 'pumpkin':
+      return {
+        path: <path d="M50 36 C60 30 70 32 76 38 C86 40 92 54 90 66 C88 80 76 88 64 86 C58 90 42 90 36 86 C24 88 12 80 10 66 C8 54 14 40 24 38 C30 32 40 30 50 36Z" />,
+        detail: (
+          <g stroke={p.dark} strokeWidth="2" fill="none" opacity="0.5">
+            <path d="M50 38 C46 54 46 74 50 88 M36 40 C26 54 26 74 36 86 M64 40 C74 54 74 74 64 86" />
+          </g>
+        ),
+        top: <path d="M47 37 L45 24 Q50 21 55 24 L53 37Z" fill={p.sil ? 'var(--silhouette-2)' : '#6b7a32'} />,
+      };
+    case 'persimmon':
+      return {
+        path: <path d="M50 38 C70 34 86 46 85 63 C84 78 68 86 50 86 C32 86 16 78 15 63 C14 46 30 34 50 38Z" />,
+        detail: <path d="M50 40 C46 56 46 72 50 86" stroke={p.dark} strokeWidth="1.2" fill="none" opacity="0.3" />,
+        top: (
+          <g fill={green} stroke={greenDark} strokeWidth="1">
+            <path d="M50 38 C40 30 30 33 32 40 C38 41 45 41 50 38Z" />
+            <path d="M50 38 C60 30 70 33 68 40 C62 41 55 41 50 38Z" />
+            <path d="M50 38 C44 34 46 26 50 26 C54 26 56 34 50 38Z" />
+            <rect x="48" y="30" width="4" height="6" rx="1.5" fill={stem} stroke="none" />
+          </g>
+        ),
+      };
+    case 'stone':
+      return {
+        path: <path d="M50 27 C68 23 84 37 82 58 C80 78 66 88 50 88 C34 88 20 78 18 58 C16 37 32 23 50 27Z" />,
+        detail: (
+          <g>
+            <path d="M52 28 C40 44 40 70 50 88" stroke={p.dark} strokeWidth="2" fill="none" opacity="0.55" />
+          </g>
+        ),
+      };
+    case 'date':
+      return {
+        path: <path d="M38 30 C44 22 56 22 62 30 C70 42 70 70 62 82 C56 90 44 90 38 82 C30 70 30 42 38 30Z" />,
+        detail: (
+          <g stroke={p.dark} strokeWidth="1.3" fill="none" opacity="0.5">
+            <path d="M42 40 q6 3 4 10 M56 46 q-5 4 -2 10 M44 62 q6 2 5 9 M57 66 q-4 4 -2 9" />
+          </g>
+        ),
+        top: <path d="M45 27 q5 -7 10 0" fill={p.sil ? 'var(--silhouette-2)' : '#c9a36a'} />,
+      };
+    case 'kiwi':
+      return {
+        path: <circle cx="50" cy="56" r="34" />,
+        detail: (
+          <g>
+            <circle cx="50" cy="56" r="29" fill={p.accent} />
+            <ellipse cx="50" cy="56" rx="9" ry="6" fill="#fbf6e4" />
+            <g fill="#2a1f14">
+              {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((i) => {
+                const a = (i / 14) * Math.PI * 2;
+                return <ellipse key={i} cx={50 + Math.cos(a) * 15} cy={56 + Math.sin(a) * 11} rx="1.3" ry="2.2" transform={`rotate(${(a * 180) / Math.PI + 90} ${50 + Math.cos(a) * 15} ${56 + Math.sin(a) * 11})`} />;
+              })}
+            </g>
+          </g>
+        ),
+      };
+    case 'mangosteen':
+      return {
+        path: <circle cx="50" cy="60" r="29" />,
+        detail: <circle cx="50" cy="78" r="4" fill={p.dark} opacity="0.6" />,
+        top: (
+          <g fill={green} stroke={greenDark} strokeWidth="1">
+            <ellipse cx="38" cy="34" rx="10" ry="6" transform="rotate(-20 38 34)" />
+            <ellipse cx="62" cy="34" rx="10" ry="6" transform="rotate(20 62 34)" />
+            <ellipse cx="44" cy="30" rx="8" ry="6" />
+            <ellipse cx="56" cy="30" rx="8" ry="6" />
+            <rect x="47.5" y="18" width="5" height="10" rx="2" fill={stem} stroke="none" />
+          </g>
+        ),
       };
     case 'dragon':
       return {

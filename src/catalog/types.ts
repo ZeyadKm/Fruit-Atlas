@@ -41,6 +41,16 @@ export const SHAPES = [
   'long',
   'pod',
   'dragon',
+  'tomato',
+  'pepper',
+  'pomegranate',
+  'cherry',
+  'pumpkin',
+  'persimmon',
+  'stone',
+  'date',
+  'kiwi',
+  'mangosteen',
 ] as const;
 
 export type ColorFamily = (typeof COLOR_FAMILIES)[number];

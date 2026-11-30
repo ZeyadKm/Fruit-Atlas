@@ -1,6 +1,6 @@
 import { getFruit } from '../catalog';
 import { db, FORM_LABELS, type LogEntry } from '../db/db';
-import { addLog, deleteLog, restoreLog, updateLog, type NewLog } from '../db/logs';
+import { addLog, deleteLog, deleteLogs, restoreLog, updateLog, type NewLog } from '../db/logs';
 import { diffStates, revocations, TIER_LABELS, type CelebrationEvent, type GameState, type TierRef } from '../engine';
 import { dayChipLabel } from '../lib/day';
 import { haptic } from '../lib/haptics';
@@ -8,7 +8,7 @@ import { playSound } from '../lib/sound';
 import { isIOS, useInstall } from '../pwa/install';
 import { confirm } from '../ui/confirm';
 import { toast } from '../ui/toast';
-import { celebrate, type Celebration } from './celebrations';
+import { celebrate, useCelebrations, type Celebration } from './celebrations';
 import { snapshotGame } from './game';
 import { updateSettings } from './hooks';
 
@@ -25,14 +25,14 @@ const plural = (n: number) => (n === 1 ? '' : 's');
  * Turn engine events into feedback. Big moments (discovery, level-up, gold/secret badges)
  * play full screen one after another; smaller ones become toasts so logging stays quick.
  */
-function present(events: CelebrationEvent[], after: GameState, logXp?: { base: number; discovery: number; variety: number; total: number }) {
+function present(events: CelebrationEvent[], after: GameState, logXp?: { base: number; discovery: number; variety: number; total: number }, undoIds?: string[]) {
   const layer: Celebration[] = [];
   const smallBadges: { name: string; tier: string }[] = [];
   const bigBadges: { id: string; tier: string; name: string }[] = [];
   for (const e of events) {
     switch (e.kind) {
       case 'discovery':
-        layer.push({ kind: 'discovery', fruitId: e.fruitId, n: e.n, xp: logXp?.discovery });
+        layer.push({ kind: 'discovery', fruitId: e.fruitId, n: e.n, xp: events.filter((x) => x.kind === 'discovery').length === 1 ? logXp?.discovery : undefined, ...(undoIds ? { undoIds } : {}) });
         break;
       case 'level':
         layer.push({ kind: 'level', level: e.level, ...(e.rankChanged ? { rank: e.rank, rankEmoji: e.rankEmoji } : {}) });
@@ -69,29 +69,65 @@ function xpLine(x: { base: number; discovery: number; variety: number; total: nu
 }
 
 /** Log a fruit, then celebrate whatever it unlocked. */
+/** Remove entries that were just logged (undo). No badge warning: it puts things back exactly as before. */
+export async function undoLogs(ids: string[]): Promise<void> {
+  await deleteLogs(ids);
+  useCelebrations.getState().clear();
+  toast({ title: ids.length === 1 ? 'Log undone' : `${ids.length} logs undone`, duration: 2500 });
+}
+
+/** Log a fruit, then celebrate whatever it unlocked. */
 export async function logFruit(input: NewLog): Promise<void> {
+  return logFruits([input]);
+}
+
+/** Log one or more fruits in one go, with one round of feedback and one Undo. */
+export async function logFruits(inputs: NewLog[]): Promise<void> {
+  if (!inputs.length) return;
   const before = await snapshotGame();
   const settings = await db.settings.get('app');
-  const { entry } = await addLog(input);
+  const entries: LogEntry[] = [];
+  for (const input of inputs) entries.push((await addLog(input)).entry);
   const after = await snapshotGame();
-  const fruit = getFruit(input.fruitId);
-  if (!fruit) return;
-  const xp = after.state.xp.perLog[entry.id] ?? { base: 0, discovery: 0, variety: 0, achievement: 0, total: 0 };
+  const ids = entries.map((e) => e.id);
+  const zero = { base: 0, discovery: 0, variety: 0, achievement: 0, total: 0 };
+  const xp = entries.reduce(
+    (acc, e) => {
+      const x = after.state.xp.perLog[e.id] ?? zero;
+      return { base: acc.base + x.base, discovery: acc.discovery + x.discovery, variety: acc.variety + x.variety, achievement: 0, total: acc.total + x.total };
+    },
+    { ...zero },
+  );
   const events = diffStates(before.state, after.state);
   const discovered = events.some((e) => e.kind === 'discovery');
+  const undo = { label: 'Undo', run: () => void undoLogs(ids) };
 
   if (!discovered) {
     haptic(12);
     playSound('add');
-    toast({
-      title: `${fruit.name} logged${xp.total ? ` · +${xp.total} XP` : ''}`,
-      body: xp.total
-        ? xpLine(xp)
-        : `${formatServings(input.servings)} serving${plural(input.servings)} · ${FORM_LABELS[input.form].toLowerCase()} · ${dayChipLabel(input.eatenDay).toLowerCase()}${fruit.custom ? '' : ' · try a different fruit for more XP'}`,
-      art: fruit.art,
-    });
+    if (inputs.length === 1) {
+      const input = inputs[0]!;
+      const fruit = getFruit(input.fruitId);
+      toast({
+        title: `${fruit?.name ?? 'Fruit'} logged${xp.total ? ` · +${xp.total} XP` : ''}`,
+        body: xp.total
+          ? xpLine(xp)
+          : `${formatServings(input.servings)} serving${plural(input.servings)} · ${FORM_LABELS[input.form].toLowerCase()} · ${dayChipLabel(input.eatenDay).toLowerCase()}${fruit?.custom ? '' : ' · try a different fruit for more XP'}`,
+        art: fruit?.art,
+        duration: 5000,
+        action: undo,
+      });
+    } else {
+      toast({
+        title: `${inputs.length} fruits logged${xp.total ? ` · +${xp.total} XP` : ''}`,
+        body: inputs.map((i) => getFruit(i.fruitId)?.name ?? 'Fruit').join(', '),
+        art: getFruit(inputs[0]!.fruitId)?.art,
+        duration: 5000,
+        action: undo,
+      });
+    }
   }
-  present(events, after.state, xp);
+  present(events, after.state, xp, ids);
 
   // After the very first real log, invite the user to install (once).
   const firstRealLog = !before.logs.some((l) => l.source === 'log' && l.servings > 0);
@@ -106,7 +142,7 @@ export async function logFruit(input: NewLog): Promise<void> {
   }
 
   // One-time, kind tip about juice (no shaming): whole fruit keeps the fiber.
-  if (input.form === 'juice' && !settings?.seenTips?.includes('juice')) {
+  if (inputs.some((i) => i.form === 'juice') && !settings?.seenTips?.includes('juice')) {
     const latest = await db.settings.get('app');
     await updateSettings({ seenTips: [...(latest?.seenTips ?? []), 'juice'] });
     toast({ title: 'Juice still counts! 🧃', body: 'Whole fruit keeps the fiber, so it earns a bit more XP.', duration: 6000 });
