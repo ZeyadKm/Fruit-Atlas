@@ -1,5 +1,7 @@
 # Fruits Atlas
 
+[![CI](https://github.com/ZeyadKm/Fruit-Atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/ZeyadKm/Fruit-Atlas/actions/workflows/ci.yml) [![Deploy](https://github.com/ZeyadKm/Fruit-Atlas/actions/workflows/pages.yml/badge.svg)](https://github.com/ZeyadKm/Fruit-Atlas/actions/workflows/pages.yml)
+
 Collect every fruit you eat. Fruits Atlas is a mobile-first, offline-capable web app (PWA) that turns eating fruit into a collecting game: log a fruit in a couple of taps, watch your Atlas fill up, and see which fruits you haven't discovered yet.
 
 All data stays on your device. There are no accounts in v1.
