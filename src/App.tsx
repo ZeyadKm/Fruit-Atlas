@@ -19,6 +19,7 @@ import { setSoundEnabled } from './lib/sound';
 import { IS_ARTIFACT } from './lib/target';
 import { UpdatePrompt } from './pwa/UpdatePrompt';
 import { useCelebrations } from './state/celebrations';
+import { useSync } from './sync/cloud';
 import { useProfile, useSettings } from './state/hooks';
 import { useLogSheet } from './state/ui';
 import { BottomNav } from './ui/BottomNav';
@@ -73,8 +74,23 @@ function Shell() {
 
 function RequireProfile({ children }: { children: React.ReactNode }) {
   const profile = useProfile();
+  const syncStatus = useSync((s) => s.status);
   if (profile === undefined) return <Splash />;
-  if (profile === null) return <Navigate to="/onboarding" replace />;
+  // On claude.ai, give the synced copy a moment to arrive before treating this as a brand-new user.
+  if (profile === null && syncStatus === 'connecting') return <Splash message="Loading your Atlas…" />;
+  if (profile === null) {
+    try {
+      localStorage.removeItem('fa:onboarded');
+    } catch {
+      /* ignore */
+    }
+    return <Navigate to="/onboarding" replace />;
+  }
+  try {
+    localStorage.setItem('fa:onboarded', '1');
+  } catch {
+    /* ignore */
+  }
   return <>{children}</>;
 }
 
@@ -87,8 +103,15 @@ function OnFirstUse({ when, children }: { when: boolean; children: React.ReactNo
   return used || when ? <Suspense fallback={null}>{children}</Suspense> : null;
 }
 
-function Splash() {
-  return <div className="grid min-h-dvh place-items-center font-display text-2xl text-ink-2">Fruits Atlas</div>;
+function Splash({ message }: { message?: string }) {
+  return (
+    <div className="grid min-h-dvh place-items-center text-center">
+      <div>
+        <p className="font-display text-2xl text-ink-2">Fruits Atlas</p>
+        {message && <p className="mt-2 text-sm text-ink-2" role="status">{message}</p>}
+      </div>
+    </div>
+  );
 }
 
 /** Keeps the in-memory custom fruit registry in sync with IndexedDB. Returns true once loaded. */
@@ -102,6 +125,9 @@ export function App() {
   const settings = useApplySettings();
   const customsReady = useCustomFruitsSync();
   const hasCelebrations = useCelebrations((st) => st.queue.length > 0);
+  useEffect(() => {
+    if (IS_ARTIFACT) void import('./sync/start').then((m) => m.startCloudSync());
+  }, []);
   const location = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);

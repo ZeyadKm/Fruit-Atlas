@@ -52,22 +52,37 @@ export async function updateLog(id: string, patch: Partial<Omit<LogEntry, 'id' |
   await db.logs.put(next);
 }
 
-export async function deleteLog(id: string): Promise<LogEntry | undefined> {
-  const existing = await db.logs.get(id);
-  if (existing) await db.logs.delete(id);
-  return existing;
+/** Delete entries and leave tombstones so a synced copy doesn't bring them back. */
+export async function deleteLogs(ids: string[], now: Date = new Date()): Promise<LogEntry[]> {
+  return db.transaction('rw', db.logs, db.tombstones, async () => {
+    const existing = (await db.logs.bulkGet(ids)).filter((l): l is LogEntry => !!l);
+    const at = now.toISOString();
+    await db.tombstones.bulkPut(existing.map((l) => ({ id: l.id, deletedAt: at, month: l.eatenDay.slice(0, 7) })));
+    await db.logs.bulkDelete(existing.map((l) => l.id));
+    return existing;
+  });
 }
 
-export async function restoreLog(entry: LogEntry): Promise<void> {
-  await db.logs.put(entry);
+export async function deleteLog(id: string, now: Date = new Date()): Promise<LogEntry | undefined> {
+  return (await deleteLogs([id], now))[0];
+}
+
+/** Undo a delete: the entry comes back as a fresh edit (newer than its tombstone). */
+export async function restoreLog(entry: LogEntry, now: Date = new Date()): Promise<void> {
+  await db.transaction('rw', db.logs, db.tombstones, async () => {
+    await db.tombstones.delete(entry.id);
+    await db.logs.put({ ...entry, updatedAt: now.toISOString() });
+  });
 }
 
 /** Replace all backfill entries with the given fruit set (onboarding). Fruits already logged for real are skipped. */
 export async function setBackfill(fruitIds: string[], now: Date = new Date()): Promise<number> {
   const stamp = now.toISOString();
   const day = todayKey(now);
-  return db.transaction('rw', db.logs, async () => {
-    await db.logs.where('source').equals('backfill').delete();
+  return db.transaction('rw', db.logs, db.tombstones, async () => {
+    const oldBackfill = await db.logs.where('source').equals('backfill').toArray();
+    await db.tombstones.bulkPut(oldBackfill.map((l) => ({ id: l.id, deletedAt: stamp, month: l.eatenDay.slice(0, 7) })));
+    await db.logs.bulkDelete(oldBackfill.map((l) => l.id));
     const logged = new Set((await db.logs.toArray()).map((l) => l.fruitId));
     const entries: LogEntry[] = [...new Set(fruitIds)]
       .filter((id) => !logged.has(id))

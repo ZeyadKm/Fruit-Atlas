@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { db, FORMS, type CustomFruit, type LogEntry, type Profile, type Settings } from './db';
+import { db, DEFAULT_SETTINGS, FORMS, type CustomFruit, type LogEntry, type Profile, type Settings } from './db';
 
 export const BACKUP_VERSION = 2;
 
@@ -108,8 +108,13 @@ const union = (a?: string[], b?: string[]) => [...new Set([...(a ?? []), ...(b ?
 
 /** Replace wipes local data first; Merge keeps local data and adds entries it doesn't have yet (by id). */
 export async function applyImport(b: Backup, mode: 'replace' | 'merge'): Promise<void> {
-  await db.transaction('rw', [db.logs, db.profile, db.settings, db.customFruits], async () => {
+  await db.transaction('rw', [db.logs, db.profile, db.settings, db.customFruits, db.tombstones], async () => {
     if (mode === 'replace') {
+      const incoming = new Set(b.logs.map((l) => l.id));
+      const at = new Date().toISOString();
+      const gone = (await db.logs.toArray()).filter((l) => !incoming.has(l.id));
+      await db.tombstones.bulkPut(gone.map((l) => ({ id: l.id, deletedAt: at, month: l.eatenDay.slice(0, 7) })));
+      await db.tombstones.bulkDelete([...incoming]);
       await Promise.all([db.logs.clear(), db.profile.clear(), db.customFruits.clear()]);
       if (b.profile) await db.profile.put(b.profile as Profile);
       if (b.settings) await db.settings.put({ ...(b.settings as unknown as Settings), id: 'app' });
@@ -134,9 +139,15 @@ export async function applyImport(b: Backup, mode: 'replace' | 'merge'): Promise
   });
 }
 
-/** Erase everything on this device. */
+/** Erase everything. Tombstones are kept so a synced copy is erased too instead of restoring the logs. */
 export async function resetAll(): Promise<void> {
-  await db.transaction('rw', [db.logs, db.profile, db.settings, db.customFruits], async () => {
+  await db.transaction('rw', [db.logs, db.profile, db.settings, db.customFruits, db.tombstones], async () => {
+    const at = new Date().toISOString();
+    const all = await db.logs.toArray();
+    await db.tombstones.bulkPut(all.map((l) => ({ id: l.id, deletedAt: at, month: l.eatenDay.slice(0, 7) })));
+    const settings = await db.settings.get('app');
     await Promise.all([db.logs.clear(), db.profile.clear(), db.settings.clear(), db.customFruits.clear()]);
+    // Keep the sync base so the next sync knows the cloud profile should be erased, not restored.
+    if (settings?.syncBase) await db.settings.put({ ...DEFAULT_SETTINGS, syncBase: settings.syncBase });
   });
 }

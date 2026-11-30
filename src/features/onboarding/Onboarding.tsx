@@ -47,13 +47,18 @@ export function Onboarding() {
     setSaving(true);
     await saveProfile({ nickname: nickname.trim() || 'Fruit Friend', avatar, hemisphere, ...(country ? { country } : {}) });
     await setBackfill([...picked]);
-    let persisted: boolean | null = null;
+    let persisted: boolean | null;
     try {
       persisted = (await navigator.storage?.persist?.()) ?? null;
     } catch {
       persisted = null;
     }
     await updateSettings({ persisted });
+    try {
+      localStorage.setItem('fa:onboarded', '1');
+    } catch {
+      /* storage unavailable: the first-paint shell just shows the welcome screen */
+    }
     navigate('/', { replace: true });
   }
 
@@ -74,7 +79,7 @@ export function Onboarding() {
         )}
       </div>
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <m.div
           key={step}
           initial={{ opacity: 0, x: 24 }}

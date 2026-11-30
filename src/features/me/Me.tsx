@@ -16,6 +16,7 @@ import { isIOS, useInstall } from '../../pwa/install';
 import { IS_ARTIFACT } from '../../lib/target';
 import { getCountry } from '../../lib/countries';
 import { CountryPicker } from '../../ui/CountryPicker';
+import { useSync } from '../../sync/cloud';
 import { updateSettings, useLogs, useProfile, useSettings } from '../../state/hooks';
 import { AVATARS } from '../onboarding/Onboarding';
 
@@ -163,11 +164,15 @@ export function Me() {
       </Section>
 
       <Section title="Your data">
-        <p className="px-4 py-3 text-sm text-ink-2">
-          {settings.persisted
-            ? 'Your Atlas is stored privately on this device, and the browser has agreed to keep it. Export a backup now and then to move it to a new phone.'
-            : 'Your Atlas is stored privately on this device. Installing the app and exporting a backup now and then keeps it safe.'}
-        </p>
+        {IS_ARTIFACT ? (
+          <SyncStatusLine />
+        ) : (
+          <p className="px-4 py-3 text-sm text-ink-2">
+            {settings.persisted
+              ? 'Your Atlas is stored privately on this device, and the browser has agreed to keep it. Export a backup now and then to move it to a new phone.'
+              : 'Your Atlas is stored privately on this device. Installing the app and exporting a backup now and then keeps it safe.'}
+          </p>
+        )}
         <DataSection />
       </Section>
 
@@ -274,6 +279,34 @@ function ProfileEditor({ nickname, avatar, onDone }: { nickname: string; avatar:
       >
         Save
       </button>
+    </div>
+  );
+}
+
+function ago(iso: string | undefined): string {
+  if (!iso) return '';
+  const mins = Math.round((Date.now() - Date.parse(iso)) / 60_000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins} min ago`;
+  const h = Math.round(mins / 60);
+  return h < 24 ? `${h} h ago` : new Date(iso).toLocaleDateString();
+}
+
+function SyncStatusLine() {
+  const { status, lastSyncedAt, message } = useSync();
+  const on = status === 'synced' || status === 'syncing';
+  return (
+    <div className="px-4 py-3 text-sm" role="status">
+      <p className="font-semibold">
+        <span aria-hidden>{on ? '☁️ ' : status === 'connecting' ? '⏳ ' : '📱 '}</span>
+        {status === 'synced' && `Synced to your claude.ai account · ${ago(lastSyncedAt)}`}
+        {status === 'syncing' && 'Syncing…'}
+        {status === 'connecting' && 'Connecting to your synced copy…'}
+        {(status === 'off' || status === 'waiting' || status === 'error') && 'Saved on this device'}
+      </p>
+      <p className="mt-0.5 text-ink-2">
+        {on ? 'Open Fruits Atlas on another device while signed in and you’ll see the same Atlas. Only you can see it.' : (message ?? 'Export a backup now and then to keep it safe.')}
+      </p>
     </div>
   );
 }

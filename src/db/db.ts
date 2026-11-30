@@ -70,6 +70,14 @@ export interface CustomFruit {
   createdAt: string;
 }
 
+/** Marks a deleted log so sync can tell "deleted here" from "not downloaded yet". */
+export interface Tombstone {
+  id: string;
+  deletedAt: string;
+  /** YYYY-MM of the entry's last eaten day (sync groups logs by month). */
+  month: string;
+}
+
 export type ThemePref = 'system' | 'light' | 'dark';
 
 export interface Settings {
@@ -87,6 +95,8 @@ export interface Settings {
   lastStreakNotice?: string;
   /** Saved Atlas filters. */
   atlasFilters?: string;
+  /** Sync bookkeeping: the profile + custom fruits as last agreed with the cloud copy (canonical JSON). */
+  syncBase?: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -102,6 +112,7 @@ export class AtlasDB extends Dexie {
   profile!: EntityTable<Profile, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
   customFruits!: EntityTable<CustomFruit, 'id'>;
+  tombstones!: EntityTable<Tombstone, 'id'>;
 
   constructor(name = 'fruits-atlas') {
     super(name);
@@ -112,6 +123,9 @@ export class AtlasDB extends Dexie {
     });
     this.version(2).stores({
       customFruits: 'id, name',
+    });
+    this.version(3).stores({
+      tombstones: 'id, month',
     });
   }
 }

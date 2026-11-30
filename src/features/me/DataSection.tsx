@@ -8,6 +8,7 @@ import { Sheet } from '../../ui/Sheet';
 import { toast } from '../../ui/toast';
 import { artifactDownloads } from '../../lib/target';
 import { useNavigate } from 'react-router';
+import { useSync } from '../../sync/cloud';
 
 async function exportData() {
   const { backupFileName, createBackup } = await backupModule();
@@ -136,12 +137,15 @@ export function DataSection() {
 
 function ResetConfirm({ onCancel }: { onCancel: () => void }) {
   const navigate = useNavigate();
+  const synced = useSync((s) => s.status === 'synced' || s.status === 'syncing');
   const [typed, setTyped] = useState('');
   const ready = typed.trim().toUpperCase() === 'RESET';
   return (
     <div className="px-4 pt-3 pb-2">
-      <h2 className="font-display text-xl font-semibold">Erase everything on this device?</h2>
-      <p className="mt-1 text-ink-2">Your logs, Atlas, badges and settings will be deleted. This can’t be undone.</p>
+      <h2 className="font-display text-xl font-semibold">{synced ? 'Erase everything, everywhere?' : 'Erase everything on this device?'}</h2>
+      <p className="mt-1 text-ink-2">
+        Your logs, Atlas, badges and settings will be deleted{synced ? ' on this device, in your synced copy and on your other signed-in devices' : ''}. This can’t be undone.
+      </p>
       <button type="button" onClick={() => void exportData()} className="mt-4 min-h-12 w-full rounded-2xl border-2 border-line font-display font-semibold">
         Export a backup first
       </button>
