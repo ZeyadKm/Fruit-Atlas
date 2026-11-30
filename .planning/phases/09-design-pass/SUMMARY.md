@@ -3,6 +3,7 @@
 A critique of every screen from phone screenshots (light and dark, a realistic 3-week profile), two mocked directions on a design canvas, and the chosen direction built into the app.
 
 - Design canvas (before, Direction A "Tidy shelf", Direction B "Collector's album"): https://claude.ai/artifact/K9HbEjVKKy6STfhhfmTPur
+- Design System (tokens, type, components, rules): https://claude.ai/artifact/4UpiJY55dDnBRis5ZTZEQv
 
 ## Critique, ranked
 

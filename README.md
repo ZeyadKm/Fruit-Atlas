@@ -68,3 +68,8 @@ e2e/           Playwright tests
 ## Product docs
 
 Start with `.planning/PROJECT.md`, then `.planning/PRD.md`, `.planning/EPICS.md` and `.planning/ROADMAP.md`. Each phase's decisions and verification are in `.planning/phases/`. Game rules are tuned in `src/engine/economy.ts`.
+
+## Design
+
+- **Design System** (tokens for both themes, type, components and rules): https://claude.ai/artifact/4UpiJY55dDnBRis5ZTZEQv. Its source of truth is `src/index.css` and the components in `src/ui` and `src/features`.
+- **Design directions canvas** from the post-v1 design pass: https://claude.ai/artifact/K9HbEjVKKy6STfhhfmTPur. The critique and decisions are in `.planning/phases/09-design-pass/SUMMARY.md`.
