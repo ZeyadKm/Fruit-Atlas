@@ -26,8 +26,10 @@ export const useToasts = create<ToastState>((set, get) => ({
   toasts: [],
   push: (t) => {
     const id = next++;
+    // Only the latest action (e.g. Undo) is meaningful: drop older toasts that offer one.
+    const kept = t.action ? get().toasts.filter((x) => !x.action) : get().toasts;
     // Keep the stack short: newest three.
-    set({ toasts: [...get().toasts, { ...t, id }].slice(-3) });
+    set({ toasts: [...kept, { ...t, id }].slice(-3) });
     const duration = t.duration ?? 3200;
     if (duration > 0) setTimeout(() => get().dismiss(id), duration);
     return id;

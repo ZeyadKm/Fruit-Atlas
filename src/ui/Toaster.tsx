@@ -16,7 +16,7 @@ export function Toaster() {
             key={t.id}
             initial={{ opacity: 0, y: -24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -16, scale: 0.96 }}
+            exit={{ opacity: 0, y: -16, scale: 0.96, pointerEvents: 'none' }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}
             className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border px-3 py-2.5 shadow-card ${
               t.tone === 'discovery' ? 'border-gold bg-gold-soft' : 'border-line bg-surface'

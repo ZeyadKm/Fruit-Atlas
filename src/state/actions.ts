@@ -84,12 +84,15 @@ export async function logFruit(input: NewLog): Promise<void> {
 /** Log one or more fruits in one go, with one round of feedback and one Undo. */
 export async function logFruits(inputs: NewLog[]): Promise<void> {
   if (!inputs.length) return;
-  const before = await snapshotGame();
-  const settings = await db.settings.get('app');
+  // Save first, so nothing is lost if the app closes right after tapping Add;
+  // the "before" state is the saved list without the new entries.
   const entries: LogEntry[] = [];
   for (const input of inputs) entries.push((await addLog(input)).entry);
-  const after = await snapshotGame();
   const ids = entries.map((e) => e.id);
+  const fresh = new Set(ids);
+  const after = await snapshotGame();
+  const before = await snapshotGame(after.logs.filter((l) => !fresh.has(l.id)));
+  const settings = await db.settings.get('app');
   const zero = { base: 0, discovery: 0, variety: 0, achievement: 0, total: 0 };
   const xp = entries.reduce(
     (acc, e) => {
