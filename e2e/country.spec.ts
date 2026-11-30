@@ -11,6 +11,8 @@ test('onboarding asks where you are from, sets seasons, and Me can change it', a
   // Pre-filled from the browser language (the test device is en-US).
   await expect(page.getByText('United States')).toBeVisible();
   await expect(page.getByText('Northern hemisphere seasons')).toBeVisible();
+  // Let the step's fade-in finish so contrast is measured on final colours (as in a11y.spec.ts).
+  await page.waitForTimeout(700);
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
   expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
 
