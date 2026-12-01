@@ -20,8 +20,11 @@ import { useSync } from '../../sync/cloud';
 import { updateSettings, useLogs, useProfile, useSettings } from '../../state/hooks';
 import { AVATARS } from '../onboarding/Onboarding';
 import { ChevronIcon } from '../../ui/icons';
+import { useAppUpdate } from '../../pwa/UpdatePrompt';
 
 export function Me() {
+  const updateReady = useAppUpdate((u) => u.ready);
+  const applyUpdate = useAppUpdate((u) => u.apply);
   const profile = useProfile();
   const settings = useSettings();
   const logs = useLogs();
@@ -162,6 +165,8 @@ export function Me() {
               : 'To install: open your browser menu and choose “Install app” or “Add to Home screen”.'}
           </p>
         )}
+        {updateReady && <Row label="New version ready" value="Update now" onClick={applyUpdate} />}
+        <Row label="Version" value={__APP_VERSION__} />
       </Section>
 
       <Section title="Your data">

@@ -2,12 +2,28 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { execSync } from 'node:child_process';
 
 const artifact = process.env.VITE_TARGET === 'artifact';
 /** Public path. GitHub Pages serves the app from /<repo>/, so CI sets VITE_BASE=/fruits-atlas/. */
 const base = artifact ? './' : (process.env.VITE_BASE ?? '/');
 
+/** "1 Dec 2026 · 493f838": shown in Me so anyone can tell which version they have. */
+function buildStamp(): string {
+  let sha = process.env.GITHUB_SHA?.slice(0, 7) ?? '';
+  if (!sha) {
+    try {
+      sha = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    } catch {
+      sha = 'dev';
+    }
+  }
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return `${date} · ${sha}`;
+}
+
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(buildStamp()) },
   // The Artifact build is served from a sub-path with relative URLs and inlines fonts and images.
   base,
   build: artifact
