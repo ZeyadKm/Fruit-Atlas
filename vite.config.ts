@@ -59,6 +59,12 @@ export default defineConfig({
         // The link-preview image is for chat apps, not the offline app.
         globIgnores: ['**/og-image.png'],
         navigateFallback: `${base}index.html`,
+        // A new version takes over as soon as it is downloaded, even on phones still running an
+        // old copy whose code would otherwise wait for a tap on "Reload". The page then reloads at
+        // a safe moment (src/pwa/UpdatePrompt.tsx).
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
       },
     }),
   ],

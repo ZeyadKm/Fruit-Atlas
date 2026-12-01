@@ -42,6 +42,28 @@ export function UpdatePrompt() {
     };
   }, []);
 
+  // The new version activates by itself (skipWaiting) and takes control of this page; reload into
+  // it now if you haven't started using the app, otherwise when you next switch away.
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const hadController = !!navigator.serviceWorker.controller;
+    const busy = () => useLogSheet.getState().open || useCelebrations.getState().queue.length > 0;
+    let pending: (() => void) | undefined;
+    const onChange = () => {
+      if (!hadController) return; // first install: this page is already the newest version
+      const reload = () => window.location.reload();
+      useAppUpdate.setState({ ready: true, apply: reload });
+      if (!touched.current && !busy()) return reload();
+      pending = () => document.visibilityState === 'hidden' && !busy() && reload();
+      document.addEventListener('visibilitychange', pending);
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onChange);
+    return () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onChange);
+      if (pending) document.removeEventListener('visibilitychange', pending);
+    };
+  }, []);
+
   useEffect(() => {
     if (!needRefresh) return;
     const busy = () => useLogSheet.getState().open || useCelebrations.getState().queue.length > 0;
