@@ -77,7 +77,8 @@ export function CelebrationLayer() {
             className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-[rgb(20_12_28/0.72)] px-6 outline-none backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            // A fading celebration takes no taps, so a quick double tap can't skip the next one unseen.
+            exit={{ opacity: 0, pointerEvents: 'none' }}
             onClick={next}
           >
             {current.kind === 'discovery' && <Discovery c={current} />}

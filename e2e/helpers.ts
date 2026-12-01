@@ -27,7 +27,8 @@ export async function countTaps(page: Page) {
 export async function dismissCelebrations(page: Page) {
   const layer = page.getByRole('alertdialog');
   for (let i = 0; i < 10 && (await layer.isVisible().catch(() => false)); i++) {
-    await layer.click();
-    await page.waitForTimeout(300);
+    // The dialog may be fading out (or auto-advance) between the check and the click.
+    await layer.first().click({ timeout: 2000 }).catch(() => {});
+    await page.waitForTimeout(400);
   }
 }
