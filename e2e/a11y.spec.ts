@@ -18,6 +18,13 @@ for (const theme of ['light', 'dark'] as const) {
     await page.waitForURL('**/onboarding');
     await audit(page, 'Onboarding welcome');
     await onboard(page, ['Banana', 'Apple', 'Mango']);
+    if (theme === 'dark') {
+      // Light is the default whatever the phone says; dark is chosen in Me.
+      await page.getByRole('link', { name: 'Me', exact: true }).click();
+      await page.getByRole('radio', { name: 'Dark' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await page.getByRole('link', { name: 'Today', exact: true }).click();
+    }
     await audit(page, 'Today');
 
     await page.getByRole('button', { name: 'Log Banana' }).click();

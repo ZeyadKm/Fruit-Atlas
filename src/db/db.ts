@@ -101,7 +101,8 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 'app',
-  theme: 'system',
+  // Light by default, whatever the phone's setting; dark is a choice in Me.
+  theme: 'light',
   reducedMotion: 'system',
   haptics: true,
   persisted: null,
@@ -127,6 +128,17 @@ export class AtlasDB extends Dexie {
     this.version(3).stores({
       tombstones: 'id, month',
     });
+    // Dark mode is no longer on by default: installs still on the old "Auto" default move to Light.
+    this.version(4)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('settings')
+          .toCollection()
+          .modify((s: Settings) => {
+            if (s.theme === 'system') s.theme = 'light';
+          }),
+      );
   }
 }
 

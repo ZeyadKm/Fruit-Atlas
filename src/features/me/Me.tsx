@@ -131,9 +131,9 @@ export function Me() {
           label="Theme"
           value={settings.theme}
           options={[
-            { v: 'system', label: 'Auto' },
             { v: 'light', label: 'Light' },
             { v: 'dark', label: 'Dark' },
+            { v: 'system', label: 'Auto' },
           ]}
           onChange={(theme) => updateSettings({ theme })}
         />

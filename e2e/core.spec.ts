@@ -114,3 +114,11 @@ test('Atlas separates collected cards from ones still to discover', async ({ pag
   await expect(page.getByRole('button', { name: /^Undiscovered fruit/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /, discovered\)$/ })).toHaveCount(0);
 });
+
+test('the app is light by default, even on a phone set to dark mode', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await onboard(page);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('link', { name: 'Me', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Light' })).toHaveAttribute('aria-checked', 'true');
+});
