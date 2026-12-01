@@ -11,7 +11,7 @@ test('logging earns XP, and variety earns a bonus', async ({ page }) => {
   await page.getByRole('button', { name: 'Add Apple' }).click();
   await page.getByRole('button', { name: 'Log Orange' }).click();
   await page.getByRole('button', { name: 'Add Orange' }).click();
-  await expect(page.getByText('+10 base · +15 variety')).toBeVisible();
+  await expect(page.getByText('+10 for the serving · +15 variety bonus')).toBeVisible();
 
   await page.getByRole('button', { name: /\(How XP works\)$/ }).click();
   await expect(page.getByRole('heading', { name: 'How XP works' })).toBeVisible();
@@ -26,11 +26,15 @@ test('a rare discovery levels you up and unlocks First Bite', async ({ page }) =
   await page.getByRole('button', { name: 'Add Dragon Fruit' }).click();
   const discovery = page.getByRole('alertdialog', { name: /New discovery: Dragon Fruit/ });
   await expect(discovery).toBeVisible();
+  // A level reached by a discovery rides on the reveal instead of taking its own screen.
+  await expect(discovery).toContainText(/Level \d+ reached/);
   await discovery.click();
-  const levelUp = page.getByRole('alertdialog', { name: /Level up! You reached level \d/ });
-  await expect(levelUp).toBeVisible();
-  await levelUp.click();
-  await expect(page.getByText(/Badge unlocked: First Bite|badges unlocked/)).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  // The log toast follows, with the badge as its note and an Undo.
+  const status = page.getByRole('status', { name: 'Notifications' });
+  await expect(status).toContainText('Dragon Fruit logged');
+  await expect(status).toContainText(/Badge: First Bite|new badges/);
+  await expect(status.getByRole('button', { name: 'Undo' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Badges', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Badges', level: 1 })).toBeVisible();
@@ -47,7 +51,7 @@ test('deleting the log that earned a badge asks first, and keeping it changes no
   await page.getByRole('button', { name: /^Edit / }).click();
   await page.getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('heading', { name: 'Remove a badge?' })).toBeVisible();
-  await expect(page.getByText(/First Bite/)).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Remove a badge?' })).toContainText('First Bite');
   await page.getByRole('button', { name: 'Keep it as it was' }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: /^Edit / })).toHaveCount(1);
@@ -58,7 +62,7 @@ test('daily goal, streak and vacation mode', async ({ page }) => {
   await page.getByRole('button', { name: '1 serving a day' }).click();
   await page.getByRole('button', { name: 'Log Kiwi' }).click();
   await page.getByRole('button', { name: 'Add Kiwi' }).click();
-  await expect(page.getByText('Daily goal reached! 🎯')).toBeVisible();
+  await expect(page.getByRole('status', { name: 'Notifications' })).toContainText('Daily goal reached: 1 of 1');
   await expect(page.getByRole('group', { name: /1 of 1 servings today, goal reached/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^1-day streak/ })).toBeVisible();
 

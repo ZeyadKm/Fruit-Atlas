@@ -1,5 +1,5 @@
 import { FruitArt } from '../art/FruitArt';
-import { COLOR_LABELS, REGION_LABELS } from '../catalog/types';
+import { COLOR_LABELS, REGION_SHORT } from '../catalog/types';
 import { fruitNumber, type FruitData } from '../catalog';
 
 interface Props {
@@ -30,29 +30,30 @@ export function FruitCard({ fruit, discovered, named = false, avoided = false, o
         <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[14px] bg-[linear-gradient(135deg,transparent_30%,rgb(255_220_120/0.35)_50%,transparent_70%)]" />
       )}
       {number && (
-        <span aria-hidden className="absolute top-1.5 left-2 text-[10px] font-bold tracking-wide text-ink-2 tabular-nums">
+        <span aria-hidden className="absolute top-1.5 left-2 text-[11px] font-bold tracking-wide text-ink-2 tabular-nums">
           {number}
         </span>
       )}
-      <div className={`aspect-square w-full ${discovered ? '' : 'shimmer'}`}>
+      <div className={`aspect-square w-full ${discovered ? '' : 'shimmer'} ${avoided ? 'opacity-45 grayscale' : ''}`}>
         <FruitArt art={fruit.art} silhouette={!discovered} />
       </div>
       {/* Accessible name = visible text plus screen-reader-only context, in reading order. */}
-      <p className="mt-1 w-full truncate font-display text-[13px] font-semibold leading-tight">
-        {!showName && <span className="sr-only">Undiscovered fruit</span>}
-        <span aria-hidden={!showName}>{showName ? fruit.name : '???'}</span>
-        {showName && <span className="sr-only">({discovered ? `${fruit.custom ? 'custom fruit' : fruit.rarity}, discovered` : 'not discovered yet'})</span>}
-      </p>
-      {avoided ? (
-        <p className="w-full truncate text-[11px] leading-tight text-ink-2">Hidden by you</p>
-      ) : fruit.custom ? (
-        <p className="w-full truncate text-[11px] leading-tight text-ink-2">Custom</p>
+      {showName ? (
+        <p className="mt-1 w-full truncate font-display text-[13px] leading-tight font-semibold">
+          {fruit.name}
+          <span className="sr-only">({discovered ? `${fruit.custom ? 'custom fruit' : fruit.rarity}, discovered` : 'not discovered yet'})</span>
+        </p>
       ) : (
-        !discovered && (
-          <p className="w-full truncate text-[11px] leading-tight text-ink-2">
-            {COLOR_LABELS[fruit.colorFamily]} · {REGION_LABELS[fruit.region].split(' ')[0]}
-          </p>
-        )
+        // Undiscovered: the hint is the title, so every silhouette says something.
+        <p className="mt-1 w-full truncate font-display text-[13px] leading-tight font-semibold text-ink-2">
+          <span className="sr-only">Undiscovered fruit, </span>
+          {COLOR_LABELS[fruit.colorFamily]} · {REGION_SHORT[fruit.region]}
+        </p>
+      )}
+      {avoided ? (
+        <p className="w-full truncate text-xs leading-tight text-ink-2">Hidden by you</p>
+      ) : (
+        fruit.custom && <p className="w-full truncate text-xs leading-tight text-ink-2">Your own fruit</p>
       )}
     </button>
   );

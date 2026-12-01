@@ -56,7 +56,7 @@ export function Today() {
   useEffect(() => {
     if (!game || !lastFreeze || settings.lastStreakNotice === `freeze:${lastFreeze}`) return;
     void updateSettings({ lastStreakNotice: `freeze:${lastFreeze}` });
-    toast({ title: 'A freeze saved your streak ❄️', body: `Your ${game.state.streak.current}-day streak is safe.`, duration: 5000 });
+    toast({ title: 'A freeze saved your streak', body: `Your ${game.state.streak.current}-day streak is safe.`, duration: 5000 });
   }, [game, lastFreeze, settings.lastStreakNotice]);
 
   if (!game || !view) return null;
@@ -66,6 +66,8 @@ export function Today() {
   const goalChosen = (profile.goals?.length ?? 0) > 0;
   const showRecap = view.lastWeek.servings > 0 && settings.lastRecapWeek !== view.currentWeek;
   const yesterday = shiftDay(input.today, -1);
+  // Only what you logged today: setup (backfill) XP isn't today's.
+  const xpToday = view.todays.reduce((n, l) => n + (state.xp.perLog[l.id]?.total ?? 0), 0);
   const welcomeBack = state.streak.current === 0 && state.streak.best > 0 && state.streak.lastCountedDay && state.streak.lastCountedDay < yesterday;
 
   return (
@@ -95,7 +97,7 @@ export function Today() {
 
       {welcomeBack && (
         <p className="rounded-3xl bg-leaf-soft px-4 py-3 text-sm font-semibold text-leaf">
-          Welcome back! Your best streak is {state.streak.best} days. Start a new one today 🌱
+          Welcome back! Your best streak is {state.streak.best} days. Start a new one today.
         </p>
       )}
 
@@ -116,7 +118,7 @@ export function Today() {
                   <div className="size-12">
                     <FruitArt art={f.art} />
                   </div>
-                  <span className="mt-1 w-full truncate text-center text-[12px] font-semibold">{f.name}</span>
+                  <span className="mt-1 line-clamp-2 w-full text-center text-[12px] leading-tight font-semibold">{f.name}</span>
                 </button>
               </li>
             );
@@ -131,7 +133,7 @@ export function Today() {
           <h2 id="eaten" className="font-display text-lg font-semibold">
             Eaten today
           </h2>
-          {state.xp.perDay[input.today] ? <span className="text-sm font-semibold text-gold">+{state.xp.perDay[input.today]} XP today</span> : null}
+          {xpToday ? <span className="text-sm font-semibold text-gold">+{xpToday} XP today</span> : null}
         </div>
         {view.todays.length === 0 ? (
           <button type="button" onClick={() => openNew()} className="flex w-full items-center gap-3 rounded-3xl border-2 border-dashed border-line p-4 text-left">
@@ -175,7 +177,7 @@ export function Today() {
             <h2 id="trynext" className="font-display text-lg font-semibold">
               Try next
             </h2>
-            <Link to="/progress" className="text-sm font-semibold text-primary">
+            <Link to="/progress" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">
               More ideas
             </Link>
           </div>
@@ -225,7 +227,7 @@ export function Today() {
             <h2 id="waiting" className="font-display text-lg font-semibold">
               Still to discover
             </h2>
-            <Link to="/atlas?show=undiscovered" className="text-sm font-semibold text-primary">
+            <Link to="/atlas?show=undiscovered" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">
               See all {state.coverage.overall.total - state.coverage.overall.discovered}
             </Link>
           </div>
@@ -258,7 +260,7 @@ function GoalPrompt({ today }: { today: string }) {
             type="button"
             onClick={() => void setDailyGoal(n, today)}
             aria-label={`${n} serving${n === 1 ? '' : 's'} a day`}
-            className={`grid size-10 place-items-center rounded-full border font-display font-semibold ${n === 3 ? 'border-primary bg-primary-soft' : 'border-line bg-bg'}`}
+            className={`grid size-11 place-items-center rounded-full border-2 font-display font-semibold ${n === 3 ? 'border-dashed border-primary' : 'border-line bg-bg'}`}
           >
             {n}
           </button>

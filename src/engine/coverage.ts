@@ -39,7 +39,7 @@ export interface CoverageCell {
 }
 
 export interface Coverage {
-  /** Whole-catalog completion (avoided fruits excluded from both numerator and denominator). */
+  /** Whole-catalog completion. Hidden (avoided) fruits leave the total only while uneaten: one you already ate stays collected. */
   overall: CoverageCell;
   color: Record<ColorFamily, CoverageCell>;
   group: Record<Group, CoverageCell>;
@@ -71,8 +71,8 @@ export function computeCoverage(
     season: cells(SEASONS),
   };
   for (const f of catalog) {
-    if (avoided.has(f.id)) continue;
     const d = discovered.has(f.id) ? 1 : 0;
+    if (avoided.has(f.id) && !d) continue;
     const bump = (c: CoverageCell | undefined) => {
       if (!c) return;
       c.total += 1;

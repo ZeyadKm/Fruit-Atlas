@@ -50,6 +50,6 @@ See PROJECT.md Key Decisions and PRD §14 (decisions taken during the build). Hi
 
 ## Session Continuity
 
-Last session: 2026-11-30
-Stopped at: design pass shipped (see phases/09-design-pass)
+Last session: 2026-12-01
+Stopped at: Impeccable pass shipped (see phases/10-impeccable-pass); light background choice pending
 Resume file: None

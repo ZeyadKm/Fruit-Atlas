@@ -36,7 +36,7 @@ test('importing merges with what is already here and shows a preview first', asy
   await page.getByLabel('Backup file').setInputFiles(path);
   await expect(page.getByRole('heading', { name: 'Restore this backup?' })).toBeVisible();
   await expect(page.getByText('Belongs to Tester · Level 1')).toBeVisible();
-  await expect(page.getByText('0 entries aren’t on this device yet')).toBeVisible();
+  await expect(page.getByText('0 of them aren’t on this device yet')).toBeVisible();
   await page.getByRole('button', { name: 'Merge with this device' }).click();
   await expect(page.getByText('Backup restored')).toBeVisible();
 });

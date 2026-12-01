@@ -19,6 +19,7 @@ import { CountryPicker } from '../../ui/CountryPicker';
 import { useSync } from '../../sync/cloud';
 import { updateSettings, useLogs, useProfile, useSettings } from '../../state/hooks';
 import { AVATARS } from '../onboarding/Onboarding';
+import { ChevronIcon } from '../../ui/icons';
 
 export function Me() {
   const profile = useProfile();
@@ -88,7 +89,7 @@ export function Me() {
           </div>
           <div className="mt-2 flex gap-1.5" role="radiogroup" aria-label="Daily goal">
             {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <button key={n} type="button" role="radio" aria-checked={n === goal} aria-label={`${n} a day`} onClick={() => void setDailyGoal(n, today)} className={`grid size-10 place-items-center rounded-full border font-display font-semibold ${n === goal ? 'border-primary bg-primary-soft' : 'border-line bg-bg'}`}>
+              <button key={n} type="button" role="radio" aria-checked={n === goal} aria-label={`${n} a day`} onClick={() => void setDailyGoal(n, today)} className={`grid size-11 place-items-center rounded-full border font-display font-semibold ${n === goal ? 'border-primary bg-primary-soft' : 'border-line bg-bg'}`}>
                 {n}
               </button>
             ))}
@@ -97,7 +98,7 @@ export function Me() {
         </div>
         <div className="px-4 py-3">
           <div className="flex items-baseline justify-between">
-            <span className="font-semibold">Vacation mode 🏖️</span>
+            <span className="font-semibold">Vacation mode</span>
             <span className="text-sm text-ink-2">{vacation ? `Until ${dayHeading(vacation.end)}` : 'Off'}</span>
           </div>
           <p className="mt-1 text-sm text-ink-2">Pauses your streak while you’re away. Nothing else changes.</p>
@@ -151,7 +152,7 @@ export function Me() {
         {IS_ARTIFACT ? (
           <p className="px-4 py-3 text-sm text-ink-2">You’re using the web preview of Fruits Atlas. Your Atlas is saved in this browser.</p>
         ) : installed ? (
-          <Row label="Installed on this device" value="✓" />
+          <Row label="Installed on this device" value="Yes" />
         ) : deferred ? (
           <Row label="Install Fruits Atlas" value="Install" onClick={() => void install()} />
         ) : (
@@ -315,7 +316,10 @@ function LinkRow({ to, label, value }: { to: string; label: string; value: strin
   return (
     <Link to={to} className="flex min-h-14 w-full items-center justify-between px-4">
       <span className="font-semibold">{label}</span>
-      <span className="text-ink-2">{value} ›</span>
+      <span className="inline-flex items-center gap-1 text-ink-2">
+        {value}
+        <ChevronIcon className="size-4" />
+      </span>
     </Link>
   );
 }
@@ -330,10 +334,14 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function Row({ label, value, onClick }: { label: string; value: string; onClick?: () => void }) {
+  // Rows that open something get the same chevron as the rows that navigate.
   const inner = (
     <>
       <span className="font-semibold">{label}</span>
-      <span className="text-ink-2">{value}</span>
+      <span className="inline-flex items-center gap-1 text-ink-2">
+        {value}
+        {onClick && <ChevronIcon className="size-4" />}
+      </span>
     </>
   );
   return onClick ? (
@@ -357,7 +365,7 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
             role="radio"
             aria-checked={o.v === value}
             onClick={() => onChange(o.v)}
-            className={`min-h-9 rounded-lg px-3 text-sm font-bold ${o.v === value ? 'bg-surface text-ink shadow-card' : 'text-ink-2'}`}
+            className={`min-h-11 rounded-lg px-3 text-sm font-bold ${o.v === value ? 'bg-surface text-ink shadow-card' : 'text-ink-2'}`}
           >
             {o.label}
           </button>

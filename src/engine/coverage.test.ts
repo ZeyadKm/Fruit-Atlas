@@ -36,22 +36,28 @@ describe('discoveries', () => {
 });
 
 describe('coverage', () => {
-  it('per axis with totals; avoided fruits are excluded from numerator and denominator', () => {
-    const cov = computeCoverage(cat, new Set(['apple', 'cherry', 'banana']), ['cherry', 'not-a-fruit'], 'north');
+  it('per axis with totals; an uneaten hidden fruit leaves numerator and denominator', () => {
+    const cov = computeCoverage(cat, new Set(['apple', 'banana']), ['kiwi', 'not-a-fruit'], 'north');
     expect(cov.overall).toEqual({ discovered: 2, total: 3 });
-    expect(cov.color.red).toEqual({ discovered: 1, total: 1 });
-    expect(cov.color.green).toEqual({ discovered: 0, total: 1 });
+    expect(cov.color.red).toEqual({ discovered: 1, total: 2 });
+    expect(cov.color.green).toEqual({ discovered: 0, total: 0 });
     expect(cov.color.purple).toEqual({ discovered: 0, total: 0 });
-    expect(cov.group.stone).toEqual({ discovered: 0, total: 0 });
-    expect(cov.region['east-se-asia']).toEqual({ discovered: 1, total: 2 });
+    expect(cov.group.stone).toEqual({ discovered: 0, total: 1 });
+    expect(cov.region['east-se-asia']).toEqual({ discovered: 1, total: 1 });
     expect(cov.rarity.common).toEqual({ discovered: 2, total: 2 });
-    expect(cov.rarity.uncommon).toEqual({ discovered: 0, total: 0 });
+    expect(cov.rarity.rare).toEqual({ discovered: 0, total: 0 });
     expect(cov.season.autumn).toEqual({ discovered: 1, total: 1 });
-    expect(cov.season.winter).toEqual({ discovered: 0, total: 1 });
-    expect(cov.season.spring).toEqual({ discovered: 0, total: 1 });
+    expect(cov.season.winter).toEqual({ discovered: 0, total: 0 });
+    expect(cov.season.spring).toEqual({ discovered: 0, total: 0 });
     expect(cov.season['year-round']).toEqual({ discovered: 1, total: 1 });
     expect(completion(cov.overall)).toBeCloseTo(2 / 3);
     expect(completion(cov.color.purple)).toBe(0);
+  });
+
+  it('a fruit hidden after it was eaten stays collected, so counts agree with the discovery number', () => {
+    const cov = computeCoverage(cat, new Set(['apple', 'cherry']), ['cherry', 'kiwi'], 'north');
+    expect(cov.overall).toEqual({ discovered: 2, total: 3 });
+    expect(cov.group.stone).toEqual({ discovered: 1, total: 1 });
   });
 
   it('season axis uses season names, identical in both hemispheres', () => {

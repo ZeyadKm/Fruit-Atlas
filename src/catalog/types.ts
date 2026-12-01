@@ -108,7 +108,7 @@ export const GROUP_LABELS: Record<Group, string> = {
   citrus: 'Citrus',
   berries: 'Berries',
   stone: 'Stone fruit',
-  pome: 'Pome',
+  pome: 'Apples & pears',
   tropical: 'Tropical',
   melons: 'Melons',
   vines: 'Grapes & vines',
@@ -123,6 +123,17 @@ export const REGION_LABELS: Record<Region, string> = {
   'mideast-central-asia': 'Middle East & Central Asia',
   'south-asia': 'South Asia',
   'east-se-asia': 'East & Southeast Asia',
+  oceania: 'Oceania',
+};
+
+/** Short region names for tight spaces (Atlas card hints). */
+export const REGION_SHORT: Record<Region, string> = {
+  americas: 'Americas',
+  'europe-med': 'Europe',
+  africa: 'Africa',
+  'mideast-central-asia': 'W. & C. Asia',
+  'south-asia': 'S. Asia',
+  'east-se-asia': 'E. Asia',
   oceania: 'Oceania',
 };
 

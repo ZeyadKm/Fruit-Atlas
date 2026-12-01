@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { FruitArt } from '../../art/FruitArt';
 import { fruitNumber, getFruit, seasonsFor } from '../../catalog';
@@ -9,6 +9,7 @@ import { dayHeading, todayKey } from '../../lib/day';
 import { discoveredIds, fruitStats } from '../../state/derive';
 import { useLogs, useProfile } from '../../state/hooks';
 import { useLogSheet } from '../../state/ui';
+import { BackIcon, CheckIcon, LeafIcon, PlusIcon, StarIcon } from '../../ui/icons';
 import { RarityChip } from '../../ui/RarityChip';
 import { formatServings } from '../log/LogSheet';
 
@@ -46,12 +47,15 @@ export function FruitDetail() {
   const number = fruitNumber(fruit.id);
   const inSeasonNow = !fruit.custom && isInSeason(fruit, todayKey(), profile.hemisphere);
   const hasStats = discovered && stats.timesEaten + (stats.firstSource === 'backfill' ? 1 : 0) > 0;
+  // Plain plurals of the name ("mangoes") aren't worth listing as other names.
+  const aliases = fruit.aliases.filter((a) => !a.toLowerCase().startsWith(fruit.name.toLowerCase()) || a.length - fruit.name.length > 3);
   const chip = 'flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-semibold';
 
   return (
     <article className="pb-6">
-      <button type="button" onClick={() => (history.length > 1 ? navigate(-1) : navigate('/atlas'))} className="min-h-11 pr-3 text-sm font-semibold text-ink-2">
-        ← Back
+      <button type="button" onClick={() => (history.length > 1 ? navigate(-1) : navigate('/atlas'))} className="inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-semibold text-ink-2">
+        <BackIcon />
+        Back
       </button>
 
       {/* The fruit as a collectible card: number, rarity frame, art, name and your stats. */}
@@ -76,12 +80,24 @@ export function FruitDetail() {
           </div>
         </div>
         <h1 className="mt-3 text-center font-display text-3xl leading-tight font-semibold">{named ? fruit.name : '???'}</h1>
-        {named && fruit.aliases.length > 0 && <p className="text-center text-sm text-ink-2">Also called {fruit.aliases.join(', ')}</p>}
+        {named && aliases.length > 0 && <p className="text-center text-sm text-ink-2">Also called {aliases.join(', ')}</p>}
         {hasStats && (
           <dl className="mt-3 grid grid-cols-3 border-t border-line pt-3 text-center" aria-label={`You and ${fruit.name}`}>
             <Stat value={stats.timesEaten} label={stats.timesEaten === 1 ? 'time logged' : 'times logged'} />
             <Stat value={formatServings(stats.servings)} label="servings" divided />
-            <Stat value={stats.avgRating ? `${stats.avgRating.toFixed(1)}★` : '–'} label="your rating" />
+            <Stat
+              value={
+                stats.avgRating ? (
+                  <span className="inline-flex items-center gap-1">
+                    {stats.avgRating.toFixed(1)}
+                    <StarIcon className="size-5 text-gold" />
+                  </span>
+                ) : (
+                  '–'
+                )
+              }
+              label="your rating"
+            />
           </dl>
         )}
       </div>
@@ -106,9 +122,10 @@ export function FruitDetail() {
           </li>
           <li className={chip}>From {REGION_LABELS[fruit.region]}</li>
           <li className={inSeasonNow ? `${chip} border-leaf/40 bg-leaf-soft text-leaf` : chip}>
+            {inSeasonNow && <LeafIcon />}
             <span className="sr-only">In season: </span>
             {seasons}
-            {inSeasonNow && <span className="sr-only"> (in season now)</span>}
+            {inSeasonNow && <span> · in season now</span>}
           </li>
           <li className={chip}>
             <span className="sr-only">Tastes: </span>
@@ -165,12 +182,18 @@ export function FruitDetail() {
             onClick={() => void setTryNext(fruit.id, !pinned)}
             className={`min-h-12 w-full rounded-2xl border-2 font-display font-semibold ${pinned ? 'border-leaf bg-leaf-soft text-leaf' : 'border-line text-ink'}`}
           >
-            {pinned ? '✓ On your Try Next list' : 'Add to Try Next'}
+            <span className="inline-flex items-center gap-1.5">
+              {pinned ? <CheckIcon /> : <PlusIcon className="size-4" />}
+              Try Next list
+            </span>
           </button>
         )}
         {!fruit.custom && (
           <button type="button" aria-pressed={avoided} onClick={() => void setAvoid(fruit.id, !avoided)} className="min-h-12 w-full rounded-2xl text-sm font-semibold text-ink-2">
-            {avoided ? 'Show this fruit in suggestions again' : 'I can’t or don’t eat this (hide from suggestions)'}
+            <span className="inline-flex items-center gap-1.5">
+              {avoided && <CheckIcon />}
+              Hide from suggestions (I can’t or don’t eat it)
+            </span>
           </button>
         )}
       </div>
@@ -183,7 +206,7 @@ function relativeDay(heading: string): string {
   return heading === 'Today' || heading === 'Yesterday' ? heading.toLowerCase() : `on ${heading}`;
 }
 
-function Stat({ value, label, divided }: { value: string | number; label: string; divided?: boolean }) {
+function Stat({ value, label, divided }: { value: ReactNode; label: string; divided?: boolean }) {
   return (
     <div className={`flex flex-col-reverse ${divided ? 'border-x border-line' : ''}`}>
       <dt className="text-xs text-ink-2">{label}</dt>

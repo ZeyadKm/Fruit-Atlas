@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FruitArt } from '../../art/FruitArt';
 import { CATALOG, customFruitList, getFruit, isCatalogFruit, setCustomFruits } from '../../catalog';
 import { searchFruits } from '../../catalog/search';
@@ -10,7 +10,7 @@ import { discoveredIds, quickPicks } from '../../state/derive';
 import { useLogs } from '../../state/hooks';
 import { useLogSheet } from '../../state/ui';
 import { formatServings, logFruit, logFruits, removeLog, saveLogEdit } from '../../state/actions';
-import { SearchIcon } from '../../ui/icons';
+import { BackIcon, CheckIcon, CloseIcon, MinusIcon, PlusIcon, SearchIcon, StarIcon } from '../../ui/icons';
 import { RarityChip } from '../../ui/RarityChip';
 import { Sheet } from '../../ui/Sheet';
 
@@ -92,10 +92,12 @@ function PickStep({ logs, onPick, onPickMany }: { logs: LogEntry[]; onPick: (id:
             setMulti(!multi);
             setSelected([]);
           }}
-          className={`min-h-10 shrink-0 rounded-full border px-3 text-sm font-semibold ${multi ? 'border-leaf bg-leaf-soft text-ink' : 'border-line text-ink-2'}`}
+          className={`min-h-11 shrink-0 rounded-full border px-3 text-sm font-semibold ${multi ? 'border-leaf bg-leaf-soft text-ink' : 'border-line text-ink-2'}`}
         >
-          {multi && <span aria-hidden>✓ </span>}
-          Pick several
+          <span className="inline-flex items-center gap-1">
+            {multi && <CheckIcon className="size-3.5" />}
+            Pick several
+          </span>
         </button>
       </div>
       <label className="mt-3 flex items-center gap-2 rounded-2xl border border-line bg-bg px-3 focus-within:border-primary">
@@ -103,7 +105,6 @@ function PickStep({ logs, onPick, onPickMany }: { logs: LogEntry[]; onPick: (id:
           <SearchIcon />
         </span>
         <input
-          data-autofocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={`Search ${CATALOG.length} fruits`}
@@ -113,8 +114,8 @@ function PickStep({ logs, onPick, onPickMany }: { logs: LogEntry[]; onPick: (id:
           autoComplete="off"
         />
         {q && (
-          <button type="button" className="min-h-11 px-2 text-sm text-ink-2" onClick={() => setQ('')} aria-label="Clear search">
-            ✕
+          <button type="button" className="grid min-h-11 min-w-11 place-items-center text-ink-2" onClick={() => setQ('')} aria-label="Clear search">
+            <CloseIcon />
           </button>
         )}
       </label>
@@ -136,7 +137,7 @@ function PickStep({ logs, onPick, onPickMany }: { logs: LogEntry[]; onPick: (id:
                     role="radio"
                     aria-checked={color === c}
                     onClick={() => setColor(color === c ? '' : c)}
-                    className={`min-h-9 rounded-full border px-3 text-sm font-semibold ${color === c ? 'border-primary bg-primary-soft' : 'border-line bg-surface text-ink-2'}`}
+                    className={`min-h-11 rounded-full border px-3 text-sm font-semibold ${color === c ? 'border-primary bg-primary-soft' : 'border-line bg-surface text-ink-2'}`}
                   >
                     {COLOR_LABELS[c]}
                   </button>
@@ -164,18 +165,18 @@ function PickStep({ logs, onPick, onPickMany }: { logs: LogEntry[]; onPick: (id:
                   className={`relative flex w-full flex-col items-center rounded-2xl border-2 p-1.5 active:bg-surface-2 ${on ? 'border-leaf bg-leaf-soft' : 'border-transparent'}`}
                   aria-label={`${f.name}${isNew ? ', new to your Atlas' : ''}`}
                 >
-                  <div className="size-14">
-                    <FruitArt art={f.art} />
+                  <div className={`size-14 ${isNew ? 'shimmer' : ''}`}>
+                    <FruitArt art={f.art} silhouette={isNew} />
                   </div>
-                  <span className="mt-0.5 w-full truncate text-center text-[12px] font-semibold leading-tight">{f.name}</span>
+                  <span className="mt-0.5 line-clamp-2 w-full text-center text-[12px] leading-tight font-semibold">{f.name}</span>
                   {isNew && !on && (
-                    <span className="absolute top-0.5 right-0.5 rounded-full bg-gold-soft px-1.5 text-[10px] font-bold text-gold">
-                      NEW
+                    <span className="absolute top-0.5 right-0.5 rounded-full bg-gold-soft px-1.5 text-xs leading-5 font-bold text-gold" aria-hidden>
+                      New
                     </span>
                   )}
                   {on && (
-                    <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-leaf text-[11px] font-bold text-surface" aria-hidden>
-                      ✓
+                    <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-leaf text-surface" aria-hidden>
+                      <CheckIcon className="size-3" />
                     </span>
                   )}
                 </button>
@@ -188,7 +189,7 @@ function PickStep({ logs, onPick, onPickMany }: { logs: LogEntry[]; onPick: (id:
         <div className="sticky bottom-0 -mx-4 mt-auto border-t border-line bg-surface px-4 pt-3 pb-2">
           <div className="scroll-fade-x -mx-4 flex gap-1.5 overflow-x-auto px-4" role="radiogroup" aria-label="When">
             {recentDays(3).map((d) => (
-              <button key={d} type="button" role="radio" aria-checked={multiDay === d} onClick={() => setMultiDay(d)} className={`min-h-10 shrink-0 rounded-full border px-3 text-sm font-semibold ${multiDay === d ? 'border-primary bg-primary-soft' : 'border-line text-ink-2'}`}>
+              <button key={d} type="button" role="radio" aria-checked={multiDay === d} onClick={() => setMultiDay(d)} className={`min-h-11 shrink-0 rounded-full border px-3 text-sm font-semibold ${multiDay === d ? 'border-primary bg-primary-soft' : 'border-line text-ink-2'}`}>
                 {dayChipLabel(d)}
               </button>
             ))}
@@ -236,6 +237,12 @@ function DetailsStep({
     return d;
   }, [editing]);
   const isNew = !editing && isCatalogFruit(fruitId) && !discoveredIds(logs).has(fruitId);
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Arriving from the fruit list: move focus to the fruit, so screen readers don't fall back to the page.
+  const cameFromList = !!onBack;
+  useEffect(() => {
+    if (cameFromList) heading.current?.focus({ preventScroll: true });
+  }, [cameFromList]);
 
   async function submit() {
     if (busy) return;
@@ -266,8 +273,9 @@ function DetailsStep({
     <div className="flex flex-col px-4 pt-2">
       <div className="flex items-center justify-between">
         {onBack ? (
-          <button type="button" onClick={onBack} className="min-h-11 pr-3 text-sm font-semibold text-ink-2">
-            ← All fruits
+          <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-1 pr-3 text-sm font-semibold text-ink-2">
+            <BackIcon />
+            All fruits
           </button>
         ) : (
           <span />
@@ -276,28 +284,30 @@ function DetailsStep({
       </div>
 
       <div className="mt-1 flex items-center gap-4">
-        <div className="size-24 shrink-0">
-          <FruitArt art={fruit.art} title={fruit.name} />
+        <div className={`size-24 shrink-0 ${isNew ? 'shimmer' : ''}`}>
+          <FruitArt art={fruit.art} silhouette={isNew} title={isNew ? `${fruit.name}, not discovered yet` : fruit.name} />
         </div>
         <div className="min-w-0">
-          <h2 className="font-display text-2xl font-semibold leading-tight">{fruit.name}</h2>
+          <h2 ref={heading} tabIndex={-1} className="font-display text-2xl leading-tight font-semibold outline-none">
+            {fruit.name}
+          </h2>
           <div className="mt-1">
             {fruit.custom ? <span className="rounded-full border border-line px-2 text-xs leading-6 font-semibold text-ink-2">Your own fruit</span> : <RarityChip rarity={fruit.rarity} />}
           </div>
         </div>
       </div>
 
-      <fieldset className="mt-5">
+      <fieldset className="mt-5 min-w-0">
         <legend className="text-xs font-bold uppercase tracking-wide text-ink-2">Servings</legend>
         <div className="mt-2 flex items-center gap-3">
           <StepButton label="Fewer servings" disabled={servings <= 0.5} onClick={() => setServings((s) => Math.max(0.5, s - 0.5))}>
-            −
+            <MinusIcon className="size-5" />
           </StepButton>
           <output aria-live="polite" className="min-w-14 text-center font-display text-3xl font-semibold" aria-label={`${servings} servings`}>
             {formatServings(servings)}
           </output>
           <StepButton label="More servings" disabled={servings >= 5} onClick={() => setServings((s) => Math.min(5, s + 0.5))}>
-            +
+            <PlusIcon className="size-5" />
           </StepButton>
           <p className="ml-1 text-xs leading-snug text-ink-2">1 serving ≈ one medium fruit or a handful of berries</p>
         </div>
@@ -307,7 +317,7 @@ function DetailsStep({
       <ChipGroup label="When" value={day} onChange={setDay} options={days.map((d) => ({ value: d, label: dayChipLabel(d) }))} />
 
       {extras ? (
-        <fieldset className="mt-4">
+        <fieldset className="mt-4 min-w-0">
           <legend className="text-xs font-bold uppercase tracking-wide text-ink-2">How was it?</legend>
           <div className="mt-1 flex gap-1" role="radiogroup" aria-label="Taste rating">
             {[1, 2, 3, 4, 5].map((n) => (
@@ -318,9 +328,9 @@ function DetailsStep({
                 aria-checked={rating === n}
                 aria-label={`${n} star${n === 1 ? '' : 's'}`}
                 onClick={() => setRating(rating === n ? 0 : n)}
-                className={`grid size-11 place-items-center text-3xl ${n <= rating ? 'text-[var(--gold)]' : 'text-line'}`}
+                className={`grid size-11 place-items-center ${n <= rating ? 'text-gold' : 'text-ink-2'}`}
               >
-                ★
+                <StarIcon filled={n <= rating} />
               </button>
             ))}
           </div>
@@ -362,14 +372,14 @@ function DetailsStep({
   );
 }
 
-function StepButton({ children, label, disabled, onClick }: { children: string; label: string; disabled: boolean; onClick: () => void }) {
+function StepButton({ children, label, disabled, onClick }: { children: ReactNode; label: string; disabled: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-12 place-items-center rounded-full border border-line bg-bg font-display text-2xl disabled:opacity-35"
+      className="grid size-12 shrink-0 place-items-center rounded-full border border-line bg-bg disabled:opacity-35"
     >
       {children}
     </button>
@@ -388,7 +398,8 @@ function ChipGroup<T extends string>({
   options: { value: T; label: string }[];
 }) {
   return (
-    <fieldset className="mt-4">
+    // min-w-0: a fieldset otherwise refuses to shrink below its content, so the row could never scroll.
+    <fieldset className="mt-4 min-w-0">
       <legend className="text-xs font-bold uppercase tracking-wide text-ink-2">{label}</legend>
       <div className="scroll-fade-x -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1" role="radiogroup" aria-label={label}>
         {options.map((o) => {

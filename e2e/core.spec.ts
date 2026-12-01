@@ -72,7 +72,7 @@ test('edit, delete and undo', async ({ page }) => {
   await page.getByRole('button', { name: 'Edit Apple' }).click();
   await page.getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByText('Nothing logged yet today')).toBeVisible();
-  await page.getByRole('status').locator('div', { hasText: 'Apple removed' }).getByRole('button', { name: 'Undo' }).click();
+  await page.getByRole('status', { name: 'Notifications' }).locator('div', { hasText: 'Apple removed' }).getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('button', { name: 'Edit Apple' })).toBeVisible();
 });
 

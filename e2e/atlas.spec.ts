@@ -29,8 +29,8 @@ test('fruit detail shows facts once discovered and hides them before', async ({ 
   await page.goto('/atlas/durian');
   await expect(page.getByRole('heading', { name: '???', level: 1 })).toBeVisible();
   await expect(page.getByText(/Discover this fruit to unlock \d fun facts/)).toBeVisible();
-  await page.getByRole('button', { name: 'Add to Try Next' }).click();
-  await expect(page.getByRole('button', { name: '✓ On your Try Next list' })).toBeVisible();
+  await page.getByRole('button', { name: 'Try Next list', pressed: false }).click();
+  await expect(page.getByRole('button', { name: 'Try Next list', pressed: true })).toBeVisible();
 });
 
 test('searching the Atlas reveals a name but keeps the silhouette', async ({ page }) => {
@@ -48,7 +48,7 @@ test('avoided fruits leave the completion total', async ({ page }) => {
   const total = await page.getByText(/of \d+ discovered \(/).textContent();
   const before = Number(total!.match(/of (\d+)/)![1]);
   await page.goto('/atlas/kiwi');
-  await page.getByRole('button', { name: /hide from suggestions/ }).click();
+  await page.getByRole('button', { name: /Hide from suggestions/ }).click();
   await expect(page.getByText('Hidden by you')).toBeVisible();
   await page.getByRole('link', { name: 'Atlas', exact: true }).click();
   await expect(page.getByText(new RegExp(`of ${before - 1} discovered`))).toBeVisible();
@@ -81,6 +81,6 @@ test('a rating and note show up on the fruit page', async ({ page }) => {
   await expect(page.getByText('Apple logged')).toBeVisible();
   await dismissCelebrations(page);
   await page.goto('/atlas/apple');
-  await expect(page.getByText('4.0★')).toBeVisible();
+  await expect(page.getByLabel('You and Apple')).toContainText('4.0');
   await expect(page.getByText('“Crisp Honeycrisp from the market”')).toBeVisible();
 });

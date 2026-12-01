@@ -1,7 +1,7 @@
 import { getFruit } from '../catalog';
 import { db, FORM_LABELS, type LogEntry } from '../db/db';
 import { addLog, deleteLog, deleteLogs, restoreLog, updateLog, type NewLog } from '../db/logs';
-import { diffStates, revocations, TIER_LABELS, type CelebrationEvent, type GameState, type TierRef } from '../engine';
+import { diffStates, revocations, TIER_LABELS, type CelebrationEvent, type TierRef } from '../engine';
 import { dayChipLabel } from '../lib/day';
 import { haptic } from '../lib/haptics';
 import { playSound } from '../lib/sound';
@@ -21,50 +21,56 @@ export function formatServings(n: number): string {
 
 const plural = (n: number) => (n === 1 ? '' : 's');
 
+/** Show a tip after the log toast (5s) has gone. */
+const later = (fn: () => void) => setTimeout(fn, 5400);
+
 /**
- * Turn engine events into feedback. Big moments (discovery, level-up, gold/secret badges)
- * play full screen one after another; smaller ones become toasts so logging stays quick.
+ * Turn engine events into feedback. Big moments (a discovery, a new rank, gold and secret
+ * badges) play full screen; a level reached by a discovery rides on that reveal instead of
+ * taking its own screen. Everything else becomes a short note on the single log toast,
+ * so logging never stacks toasts over Quick log.
  */
-function present(events: CelebrationEvent[], after: GameState, logXp?: { base: number; discovery: number; variety: number; total: number }, undoIds?: string[]) {
+function present(events: CelebrationEvent[], logXp?: { discovery: number }, undoIds?: string[]): { layer: Celebration[]; notes: string[] } {
   const layer: Celebration[] = [];
+  const notes: string[] = [];
   const smallBadges: { name: string; tier: string }[] = [];
   const bigBadges: { id: string; tier: string; name: string }[] = [];
+  let level: Extract<CelebrationEvent, { kind: 'level' }> | undefined;
+  const discoveries = events.filter((x) => x.kind === 'discovery').length;
   for (const e of events) {
     switch (e.kind) {
       case 'discovery':
-        layer.push({ kind: 'discovery', fruitId: e.fruitId, n: e.n, xp: events.filter((x) => x.kind === 'discovery').length === 1 ? logXp?.discovery : undefined, ...(undoIds ? { undoIds } : {}) });
+        layer.push({ kind: 'discovery', fruitId: e.fruitId, n: e.n, xp: discoveries === 1 ? logXp?.discovery : undefined, ...(undoIds ? { undoIds } : {}) });
         break;
       case 'level':
-        layer.push({ kind: 'level', level: e.level, ...(e.rankChanged ? { rank: e.rank, rankEmoji: e.rankEmoji } : {}) });
+        level = e;
         break;
       case 'achievement':
         if (e.tier === 'gold' || e.tier === 'secret') bigBadges.push({ id: e.id, tier: e.tier, name: e.name });
         else smallBadges.push({ name: e.name, tier: TIER_LABELS[e.tier] });
         break;
       case 'goal':
-        toast({ title: 'Daily goal reached! 🎯', body: `${formatServings(e.servings)} of ${e.goal} servings today. Lovely.`, tone: 'discovery' });
+        notes.push(`Daily goal reached: ${formatServings(e.servings)} of ${e.goal}`);
         haptic([15, 30, 15]);
         break;
       case 'streak':
-        toast({ title: `🔥 ${e.days}-day streak!`, body: 'You’ve logged fruit every day. Keep it going.', tone: 'discovery' });
+        notes.push(`${e.days}-day streak`);
         break;
     }
   }
-  if (bigBadges.length) layer.push({ kind: 'achievement', ids: bigBadges, big: true });
-  if (smallBadges.length) {
-    toast({
-      title: smallBadges.length === 1 ? `Badge unlocked: ${smallBadges[0]!.name}` : `${smallBadges.length} badges unlocked!`,
-      body: smallBadges.map((b) => `${b.name} (${b.tier})`).join(' · '),
-      tone: 'discovery',
-      duration: 4500,
-    });
+  if (level) {
+    const reveal = layer.find((c): c is Extract<Celebration, { kind: 'discovery' }> => c.kind === 'discovery');
+    if (reveal && !level.rankChanged) reveal.levelUp = level.level;
+    else layer.push({ kind: 'level', level: level.level, ...(level.rankChanged ? { rank: level.rank, rankEmoji: level.rankEmoji } : {}) });
   }
-  if (layer.length) celebrate(layer);
-  void after;
+  if (bigBadges.length) layer.push({ kind: 'achievement', ids: bigBadges, big: true });
+  if (smallBadges.length) notes.unshift(smallBadges.length === 1 ? `Badge: ${smallBadges[0]!.name} (${smallBadges[0]!.tier})` : `${smallBadges.length} new badges`);
+  return { layer, notes };
 }
 
-function xpLine(x: { base: number; discovery: number; variety: number; total: number }): string {
-  const parts = [x.base && `+${x.base} base`, x.discovery && `+${x.discovery} discovery`, x.variety && `+${x.variety} variety`].filter(Boolean);
+/** "+10 for the serving · +40 variety bonus": what the XP was for, in plain words. */
+function xpLine(x: { base: number; discovery: number; variety: number }): string {
+  const parts = [x.base && `+${x.base} for the serving`, x.discovery && `+${x.discovery} new fruit`, x.variety && `+${x.variety} variety bonus`].filter(Boolean);
   return parts.join(' · ');
 }
 
@@ -102,45 +108,48 @@ export async function logFruits(inputs: NewLog[]): Promise<void> {
     { ...zero },
   );
   const events = diffStates(before.state, after.state);
-  const discovered = events.some((e) => e.kind === 'discovery');
+  const { layer, notes } = present(events, xp, ids);
   const undo = { label: 'Undo', run: () => void undoLogs(ids) };
 
-  if (!discovered) {
+  const single = inputs.length === 1 ? inputs[0]! : undefined;
+  const fruit = single ? getFruit(single.fruitId) : undefined;
+  const title = single
+    ? `${fruit?.name ?? 'Fruit'} logged${xp.total ? ` · +${xp.total} XP` : ''}`
+    : `${inputs.length} fruits logged${xp.total ? ` · +${xp.total} XP` : ''}`;
+  const plainBody = single
+    ? xp.total
+      ? xpLine(xp)
+      : `${formatServings(single.servings)} serving${plural(single.servings)} · ${FORM_LABELS[single.form].toLowerCase()} · ${dayChipLabel(single.eatenDay).toLowerCase()}${fruit?.custom ? '' : ' · a different fruit earns more XP'}`
+    : inputs.map((i) => getFruit(i.fruitId)?.name ?? 'Fruit').join(', ');
+  const logToast = {
+    title,
+    // Notes (a badge, the goal, a streak) lead; the XP breakdown follows.
+    body: [...notes, plainBody].filter(Boolean).join(' · '),
+    art: (fruit ?? getFruit(inputs[0]!.fruitId))?.art,
+    tone: notes.length ? ('discovery' as const) : ('default' as const),
+    duration: 5000,
+    action: undo,
+  };
+
+  if (layer.length) {
+    // The reveal plays first; the toast (with Undo) follows once every celebration is done.
+    celebrate(layer, logToast);
+  } else {
     haptic(12);
     playSound('add');
-    if (inputs.length === 1) {
-      const input = inputs[0]!;
-      const fruit = getFruit(input.fruitId);
-      toast({
-        title: `${fruit?.name ?? 'Fruit'} logged${xp.total ? ` · +${xp.total} XP` : ''}`,
-        body: xp.total
-          ? xpLine(xp)
-          : `${formatServings(input.servings)} serving${plural(input.servings)} · ${FORM_LABELS[input.form].toLowerCase()} · ${dayChipLabel(input.eatenDay).toLowerCase()}${fruit?.custom ? '' : ' · try a different fruit for more XP'}`,
-        art: fruit?.art,
-        duration: 5000,
-        action: undo,
-      });
-    } else {
-      toast({
-        title: `${inputs.length} fruits logged${xp.total ? ` · +${xp.total} XP` : ''}`,
-        body: inputs.map((i) => getFruit(i.fruitId)?.name ?? 'Fruit').join(', '),
-        art: getFruit(inputs[0]!.fruitId)?.art,
-        duration: 5000,
-        action: undo,
-      });
-    }
+    toast(logToast);
   }
-  present(events, after.state, xp, ids);
 
   // After the very first real log, invite the user to install (once).
   const firstRealLog = !before.logs.some((l) => l.source === 'log' && l.servings > 0);
   const install = useInstall.getState();
   if (firstRealLog && !install.installed && !settings?.seenTips?.includes('install')) {
     await updateSettings({ seenTips: [...(settings?.seenTips ?? []), 'install'] });
+    // Wait for the log toast to go, so this tip never replaces its Undo.
     if (install.deferred) {
-      toast({ title: 'Keep your Atlas one tap away', body: 'Install Fruits Atlas on your home screen. It works offline.', duration: 9000, action: { label: 'Install', run: () => void install.install() } });
+      later(() => toast({ title: 'Keep your Atlas one tap away', body: 'Install Fruits Atlas on your home screen. It works offline.', duration: 9000, action: { label: 'Install', run: () => void install.install() } }));
     } else if (isIOS()) {
-      toast({ title: 'Keep your Atlas one tap away', body: 'In Safari, tap Share, then “Add to Home Screen”.', duration: 9000 });
+      later(() => toast({ title: 'Keep your Atlas one tap away', body: 'In Safari, tap Share, then “Add to Home Screen”.', duration: 9000 }));
     }
   }
 
@@ -148,7 +157,7 @@ export async function logFruits(inputs: NewLog[]): Promise<void> {
   if (inputs.some((i) => i.form === 'juice') && !settings?.seenTips?.includes('juice')) {
     const latest = await db.settings.get('app');
     await updateSettings({ seenTips: [...(latest?.seenTips ?? []), 'juice'] });
-    toast({ title: 'Juice still counts! 🧃', body: 'Whole fruit keeps the fiber, so it earns a bit more XP.', duration: 6000 });
+    later(() => toast({ title: 'Juice still counts!', body: 'Whole fruit keeps the fiber, so it earns a bit more XP.', duration: 6000 }));
   }
 }
 

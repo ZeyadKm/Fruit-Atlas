@@ -43,7 +43,7 @@ export function Badges() {
       <header className="pt-2">
         <h1 className="font-display text-3xl font-semibold">Badges</h1>
         <p className="mt-1 text-ink-2">
-          <span className="font-semibold text-ink">{view.unlockedCount}</span> of {view.all.length} badges · {view.earnedTiers} of {view.totalTiers} tiers earned
+          <span className="font-semibold text-ink">{view.unlockedCount}</span> of {view.all.length} badges · {view.earnedTiers} of {view.totalTiers} medals
         </p>
       </header>
 

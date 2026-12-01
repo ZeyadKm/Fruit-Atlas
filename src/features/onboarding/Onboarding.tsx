@@ -11,6 +11,7 @@ import { guessCountry, type Country } from '../../lib/countries';
 import { CountryPicker } from '../../ui/CountryPicker';
 import { toast } from '../../ui/toast';
 import { updateSettings } from '../../state/hooks';
+import { CheckIcon } from '../../ui/icons';
 
 export const AVATARS = ['apple', 'banana', 'strawberry', 'orange', 'grape', 'watermelon', 'pineapple', 'mango', 'cherry', 'kiwi', 'peach', 'avocado'];
 
@@ -330,10 +331,10 @@ function Backfill({ picked, setPicked, onNext }: { picked: Set<string>; setPicke
                       animate={{ scale: 1, opacity: 1, rotate: -12 }}
                       exit={{ scale: 0.6, opacity: 0 }}
                       transition={{ type: 'spring', stiffness: 500, damping: 20 }}
-                      className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-leaf text-[13px] font-bold text-surface"
+                      className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-leaf text-surface"
                       aria-hidden
                     >
-                      ✓
+                      <CheckIcon className="size-3.5" />
                     </m.span>
                   )}
                 </AnimatePresence>

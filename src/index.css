@@ -27,6 +27,16 @@
   --rar-rare: #2a64b0;
   --rar-exotic: #7a42c4;
   --rar-legendary: #8a6100;
+  /* Medal materials (the same in both themes: they are metals, not UI colours). */
+  --tier-bronze: #d39a5e;
+  --tier-bronze-deep: #8a5428;
+  --tier-silver: #d5d9df;
+  --tier-silver-deep: #7d8794;
+  --tier-gold: #f4c745;
+  --tier-gold-deep: #b98a0c;
+  --tier-secret: #4a3a5e;
+  /* Destructive actions (Start over). White text on it in both themes. */
+  --danger: #b3261e;
 }
 
 :root[data-theme='dark'] {
@@ -69,6 +79,9 @@
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
   --color-silhouette: var(--silhouette);
+  --color-silhouette-2: var(--silhouette-2);
+  --color-danger: var(--danger);
+  --color-rar-rare: var(--rar-rare);
   --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
   --font-sans: 'Nunito Variable', ui-sans-serif, system-ui, sans-serif;
   --shadow-card: var(--shadow);
@@ -109,10 +122,30 @@ button {
   cursor: pointer;
 }
 
-:focus-visible {
-  outline: 3px solid var(--primary);
-  outline-offset: 2px;
-  border-radius: 10px;
+/* Focus ring in the base layer so utilities win, and it never reshapes a control (the outline follows each element's own radius). */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--ink);
+  }
+  p,
+  li,
+  blockquote {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  html {
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+  }
 }
 
 .safe-bottom {

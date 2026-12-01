@@ -8,6 +8,7 @@ import { addDays, dayHeading, fromDayKey, toDayKey } from '../../lib/day';
 import { formatServings } from '../../state/actions';
 import { useGame } from '../../state/game';
 import { updateSettings, useLogs } from '../../state/hooks';
+import { CheckIcon, ChevronIcon, SunIcon } from '../../ui/icons';
 import { Medal } from '../../ui/Medal';
 import { TryNextCard } from '../today/Today';
 
@@ -20,7 +21,8 @@ const WHEEL: Record<ColorFamily, string> = {
   white: '#e6dcc4',
   brown: '#8a5a3a',
 };
-const COLOR_ICON: Record<ColorFamily, string> = { red: '🍓', orange: '🍊', yellow: '🍋', green: '🥝', purple: '🍇', white: '🥥', brown: '🌰' };
+/** A fruit that stands for each colour family in the legend (drawn, not emoji). */
+const COLOR_FRUIT: Record<ColorFamily, string> = { red: 'strawberry', orange: 'orange', yellow: 'lemon', green: 'pear', purple: 'grape', white: 'asian-pear', brown: 'kiwi' };
 
 export function Progress() {
   const game = useGame();
@@ -74,8 +76,9 @@ export function Progress() {
         <div>
           <p className="font-display text-2xl font-semibold leading-tight">{cov.overall.discovered} discovered</p>
           <p className="text-ink-2">{cov.overall.total - cov.overall.discovered} still to discover</p>
-          <Link to="/atlas?show=undiscovered" className="mt-2 inline-block text-sm font-semibold text-primary">
-            Browse the unknown →
+          <Link to="/atlas?show=undiscovered" className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">
+            Browse the unknown
+            <ChevronIcon className="size-4" />
           </Link>
         </div>
       </section>
@@ -109,7 +112,7 @@ export function Progress() {
             <h2 id="near-badges" className="font-display text-lg font-semibold">
               Badges within reach
             </h2>
-            <Link to="/badges" className="text-sm font-semibold text-primary">
+            <Link to="/badges" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">
               All badges
             </Link>
           </div>
@@ -145,10 +148,11 @@ export function Progress() {
               const has = view.week.colors.includes(c);
               return (
                 <li key={c}>
-                  <button type="button" aria-pressed={pickedColor === c} onClick={() => setPickedColor(pickedColor === c ? null : c)} className={`flex min-h-8 w-full items-center gap-2 rounded-lg px-1.5 text-left ${pickedColor === c ? 'bg-surface-2' : ''}`}>
-                    <span aria-hidden>{COLOR_ICON[c]}</span>
+                  <button type="button" aria-pressed={pickedColor === c} onClick={() => setPickedColor(pickedColor === c ? null : c)} className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-1.5 text-left ${pickedColor === c ? 'bg-surface-2' : ''}`}>
+                    <span className="size-6 shrink-0">{getFruit(COLOR_FRUIT[c]) && <FruitArt art={getFruit(COLOR_FRUIT[c])!.art} silhouette={!has} />}</span>
                     <span className={has ? 'font-semibold' : 'text-ink-2'}>{COLOR_LABELS[c]}</span>
-                    <span className="ml-auto">{has ? '✓' : ''}</span>
+                    {has && <span className="sr-only">(eaten this week)</span>}
+                    <span className="ml-auto text-leaf">{has && <CheckIcon />}</span>
                   </button>
                 </li>
               );
@@ -346,7 +350,7 @@ function Heatmap({ servingsByDay, today, vacations, logs }: { servingsByDay: Rec
                 ({dayHeading(d)}: {s ? `${formatServings(s)} servings` : 'no fruit logged'}
                 {vac ? ', vacation' : ''})
               </span>
-              {vac && <span className="absolute -top-1 -right-1 text-[10px]" aria-hidden>🏖️</span>}
+              {vac && <span className="absolute -top-1 -right-1 text-gold" aria-hidden><SunIcon className="size-3" /></span>}
             </button>
           );
         })}

@@ -77,7 +77,7 @@ export function DataSection() {
     const { applyImport } = await backupModule();
     await applyImport(pending.backup, mode);
     setPending(null);
-    toast({ title: 'Backup restored', body: mode === 'replace' ? 'Your Atlas now matches the backup.' : `${pending.preview.newLogs} entries added.` });
+    toast({ title: 'Backup restored', body: mode === 'replace' ? 'Your Atlas now matches the backup.' : `${pending.preview.newLogs} fruit log${pending.preview.newLogs === 1 ? '' : 's'} added.` });
   }
 
   return (
@@ -108,10 +108,10 @@ export function DataSection() {
                 </li>
               )}
               <li>
-                <b>{pending.preview.logs}</b> logged servings entries, <b>{pending.preview.fruits}</b> different fruits
+                <b>{pending.preview.logs}</b> fruit logs, <b>{pending.preview.fruits}</b> different fruits
               </li>
               <li>Saved {new Date(pending.preview.exportedAt).toLocaleDateString()}</li>
-              <li>{pending.preview.newLogs} entries aren’t on this device yet</li>
+              <li>{pending.preview.newLogs} of them aren’t on this device yet</li>
             </ul>
             <div className="mt-4 space-y-2">
               <button type="button" onClick={() => void confirm('merge')} className="min-h-14 w-full rounded-2xl bg-primary font-display text-lg font-semibold text-primary-ink">
@@ -162,7 +162,7 @@ function ResetConfirm({ onCancel }: { onCancel: () => void }) {
           onCancel();
           navigate('/onboarding', { replace: true });
         }}
-        className="mt-3 min-h-14 w-full rounded-2xl bg-[#b3261e] font-display text-lg font-semibold text-white disabled:opacity-40"
+        className="mt-3 min-h-14 w-full rounded-2xl bg-danger font-display text-lg font-semibold text-white disabled:opacity-40"
       >
         Erase everything
       </button>

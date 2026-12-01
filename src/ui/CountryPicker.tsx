@@ -72,7 +72,7 @@ export function CountryPicker({ country, hemisphere, onCountry, onHemisphere, su
           <p className="text-sm text-ink-2">{selected.name} sits near the equator. Which seasons match where you live?</p>
           <div className="mt-2 flex rounded-xl bg-surface-2 p-1" role="radiogroup" aria-label="Hemisphere">
             {(['north', 'south'] as const).map((h) => (
-              <button key={h} type="button" role="radio" aria-checked={hemisphere === h} onClick={() => onHemisphere(h)} className={`min-h-10 flex-1 rounded-lg text-sm font-bold ${hemisphere === h ? 'bg-surface text-ink shadow-card' : 'text-ink-2'}`}>
+              <button key={h} type="button" role="radio" aria-checked={hemisphere === h} onClick={() => onHemisphere(h)} className={`min-h-11 flex-1 rounded-lg text-sm font-bold ${hemisphere === h ? 'bg-surface text-ink shadow-card' : 'text-ink-2'}`}>
                 {h === 'north' ? 'Northern' : 'Southern'}
               </button>
             ))}

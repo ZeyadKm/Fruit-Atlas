@@ -17,7 +17,7 @@ import type { Hemisphere } from '../../db/db';
 import { customIdsLogged, discoveredIds, discoveriesNewestFirst } from '../../state/derive';
 import { updateSettings, useLogs, useProfile, useSettings } from '../../state/hooks';
 import { FruitCard } from '../../ui/FruitCard';
-import { SearchIcon } from '../../ui/icons';
+import { CheckIcon, CloseIcon, SearchIcon } from '../../ui/icons';
 import { Sheet } from '../../ui/Sheet';
 
 type Status = 'all' | 'discovered' | 'undiscovered';
@@ -35,7 +35,7 @@ interface Filters {
 const EMPTY: Filters = { color: [], group: [], region: [], season: [], rarity: [], sort: 'popular' };
 
 const SEASON_LABELS: Record<string, string> = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter', 'year-round': 'Year-round' };
-const SORT_LABELS: Record<Sort, string> = { popular: 'Most common first', az: 'A–Z', rarity: 'Rarest first', recent: 'Recently discovered', most: 'Most eaten' };
+const SORT_LABELS: Record<Sort, string> = { popular: 'Atlas number', az: 'A–Z', rarity: 'Rarest first', recent: 'Recently discovered', most: 'Most eaten' };
 
 type Axis = Exclude<keyof Filters, 'sort'>;
 const AXES: { key: Axis; title: string; values: readonly string[]; label: (v: string) => string }[] = [
@@ -102,7 +102,9 @@ export function Atlas() {
     return m;
   }, [logs]);
 
-  const counted = CATALOG.filter((f) => !avoid.has(f.id));
+  // Same rule as the engine: hiding only removes a fruit you haven't eaten from the total.
+  const counts = (f: { id: string }) => !avoid.has(f.id) || discovered.has(f.id);
+  const counted = CATALOG.filter(counts);
   const total = counted.length;
   const found = counted.filter((f) => discovered.has(f.id)).length;
   const pct = total ? Math.round((found / total) * 100) : 0;
@@ -138,9 +140,9 @@ export function Atlas() {
       default:
         list = [...list].sort((a, b) => byDisc(a, b) || a.popularity - b.popularity);
     }
-    // Avoided fruits sink to the end.
-    return [...list.filter((f) => !avoid.has(f.id)), ...list.filter((f) => avoid.has(f.id))];
-  }, [searchHits, status, filters, hemisphere, discovered, order, servings, avoid]);
+    // Hidden fruits keep their numbered slot (shown muted), so the album never reshuffles.
+    return list;
+  }, [searchHits, status, filters, hemisphere, discovered, order, servings]);
 
   const customs = useMemo(() => {
     const logged = customIdsLogged(logs ?? []);
@@ -151,8 +153,8 @@ export function Atlas() {
 
   const active = AXES.flatMap((a) => filters[a.key].map((v) => ({ axis: a.key, v, label: a.label(v) })));
   const filtering = active.length > 0;
-  const shownFound = fruits.filter((f) => discovered.has(f.id) && !avoid.has(f.id)).length;
-  const shownTotal = fruits.filter((f) => !avoid.has(f.id)).length;
+  const shownFound = fruits.filter((f) => discovered.has(f.id)).length;
+  const shownTotal = fruits.filter(counts).length;
 
   return (
     <div>
@@ -196,7 +198,7 @@ export function Atlas() {
               role="tab"
               aria-selected={status === s}
               onClick={() => setParams(s === 'all' ? {} : { show: s }, { replace: true })}
-              className={`min-h-10 flex-1 rounded-xl text-sm font-bold transition-colors ${status === s ? 'bg-surface text-ink shadow-card' : 'text-ink-2'}`}
+              className={`min-h-11 flex-1 rounded-xl text-sm font-bold transition-colors ${status === s ? 'bg-surface text-ink shadow-card' : 'text-ink-2'}`}
             >
               {s === 'all' ? 'All' : s === 'discovered' ? 'Collected' : 'To discover'}
             </button>
@@ -209,13 +211,14 @@ export function Atlas() {
                 key={`${a.axis}-${a.v}`}
                 type="button"
                 onClick={() => save({ ...filters, [a.axis]: filters[a.axis].filter((x) => x !== a.v) })}
-                className="min-h-9 shrink-0 rounded-full border border-primary bg-primary-soft px-3 text-sm font-semibold"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-primary bg-primary-soft px-3 text-sm font-semibold"
                 aria-label={`Remove filter ${a.label}`}
               >
-                {a.label} ✕
+                {a.label}
+                <CloseIcon className="size-3.5" />
               </button>
             ))}
-            <button type="button" onClick={() => save({ ...EMPTY, sort: filters.sort })} className="min-h-9 shrink-0 px-2 text-sm font-semibold text-ink-2">
+            <button type="button" onClick={() => save({ ...EMPTY, sort: filters.sort })} className="min-h-11 shrink-0 px-2 text-sm font-semibold text-ink-2">
               Clear all
             </button>
           </div>
@@ -233,30 +236,15 @@ export function Atlas() {
           {status === 'discovered' && !filtering && !searchHits ? 'Nothing collected yet. Log a fruit to add your first card.' : status === 'undiscovered' && !filtering && !searchHits ? 'You’ve found them all. Incredible.' : 'No fruits match. Try removing a filter.'}
         </p>
       ) : (
-        (status === 'all' && !searchHits
-          ? [
-              { key: 'have', title: 'Collected', list: fruits.filter((f) => discovered.has(f.id)) },
-              { key: 'todo', title: 'Still to discover', list: fruits.filter((f) => !discovered.has(f.id)) },
-            ]
-          : [{ key: 'one', title: '', list: fruits }]
-        )
-          .filter((g) => g.list.length > 0)
-          .map((g) => (
-            <section key={g.key}>
-              {g.title && (
-                <h2 className="mt-3 mb-2 text-xs font-bold tracking-wide text-ink-2 uppercase">
-                  {g.title} · {g.list.filter((f) => !avoid.has(f.id)).length}
-                </h2>
-              )}
-              <ul className={`${g.title ? '' : 'mt-2 '}grid grid-cols-3 gap-2.5 pb-4 sm:grid-cols-4`}>
-                {g.list.map((f) => (
-                  <li key={f.id} className={avoid.has(f.id) ? 'opacity-45' : ''}>
-                    <FruitCard fruit={f} discovered={discovered.has(f.id)} named={!!searchHits} avoided={avoid.has(f.id)} onClick={() => navigate(`/atlas/${f.id}${searchHits ? '?seen=1' : ''}`)} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))
+        // One grid in the chosen order. The default is collector-number order, so the
+        // Atlas reads like an album: silhouettes wait in their slots between your cards.
+        <ul className="mt-2 grid grid-cols-3 gap-2.5 pb-4 sm:grid-cols-4" aria-label="Fruits in your Atlas">
+          {fruits.map((f) => (
+            <li key={f.id}>
+              <FruitCard fruit={f} discovered={discovered.has(f.id)} named={!!searchHits} avoided={avoid.has(f.id)} onClick={() => navigate(`/atlas/${f.id}${searchHits ? '?seen=1' : ''}`)} />
+            </li>
+          ))}
+        </ul>
       )}
 
       {customs.length > 0 && status !== 'undiscovered' && (
@@ -287,7 +275,7 @@ export function Atlas() {
             <legend className="text-xs font-bold tracking-wide text-ink-2 uppercase">Sort</legend>
             <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Sort">
               {(Object.keys(SORT_LABELS) as Sort[]).map((s) => (
-                <button key={s} type="button" role="radio" aria-checked={filters.sort === s} onClick={() => save({ ...filters, sort: s })} className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${filters.sort === s ? 'border-primary bg-primary-soft' : 'border-line bg-bg text-ink-2'}`}>
+                <button key={s} type="button" role="radio" aria-checked={filters.sort === s} onClick={() => save({ ...filters, sort: s })} className={`min-h-11 rounded-full border px-3 text-sm font-semibold ${filters.sort === s ? 'border-primary bg-primary-soft' : 'border-line bg-bg text-ink-2'}`}>
                   {SORT_LABELS[s]}
                 </button>
               ))}
@@ -308,11 +296,11 @@ export function Atlas() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => save({ ...filters, [a.key]: on ? filters[a.key].filter((x) => x !== v) : [...filters[a.key], v] })}
-                      className={`min-h-10 rounded-full border px-3 text-sm font-semibold ${on ? 'border-primary bg-primary-soft' : 'border-line bg-bg'}`}
+                      className={`inline-flex min-h-11 items-center gap-1 rounded-full border px-3 text-sm font-semibold ${on ? 'border-primary bg-primary-soft' : 'border-line bg-bg'}`}
                     >
                       {a.label(v)}{' '}
                       <span className={complete ? 'text-leaf' : 'text-ink-2'}>
-                        {complete ? '✓ ' : ''}
+                        {complete && <CheckIcon className="inline size-3.5" />}
                         {have}/{inValue.length}
                       </span>
                       <span className="sr-only"> discovered</span>

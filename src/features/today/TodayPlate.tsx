@@ -3,7 +3,7 @@ import { FruitArt } from '../../art/FruitArt';
 import { getFruit } from '../../catalog';
 import type { LogEntry } from '../../db/db';
 import { formatServings } from '../../state/actions';
-import { PlusIcon } from '../../ui/icons';
+import { CheckIcon, PlusIcon } from '../../ui/icons';
 
 export interface PlateSlot {
   fruitId?: string;
@@ -59,7 +59,7 @@ export function TodayPlate({ todays, servings, goal, met, metDays, onAdd }: Prop
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="font-display text-lg font-semibold">Today’s plate</h2>
         <span className={`text-sm font-bold ${met ? 'text-leaf' : 'text-ink-2'}`}>
-          {met && <span aria-hidden>✓ </span>}
+          {met && <CheckIcon className="mr-1 inline size-3.5 align-[-2px]" />}
           {formatServings(servings)} of {goal} serving{goal === 1 ? '' : 's'}
         </span>
       </div>
