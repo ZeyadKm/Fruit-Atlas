@@ -82,7 +82,7 @@ export function FruitArt({ art, silhouette = false, size = '100%', className, ti
         <clipPath id={clip}>{path}</clipPath>
       </defs>
       {/* ground shadow */}
-      <ellipse cx="50" cy="91" rx="26" ry="4" fill={sil ? 'var(--silhouette-2)' : 'rgb(60 40 20 / 0.14)'} />
+      <ellipse cx="50" cy="91" rx="26" ry="4" fill={sil ? 'var(--silhouette-2)' : 'rgb(43 34 51 / 0.14)'} />
       <g fill={body} stroke={outline} strokeWidth="1.6" strokeLinejoin="round">
         {path}
       </g>

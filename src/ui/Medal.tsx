@@ -102,7 +102,7 @@ export function Medal({ id, tier, track, size = 64 }: { id: string; tier?: strin
         style={{
           inset: size * 0.1,
           background: locked ? 'transparent' : 'var(--surface)',
-          boxShadow: locked ? undefined : `inset 0 ${size / 40}px ${size / 16}px rgb(60 40 20 / 0.18)`,
+          boxShadow: locked ? undefined : `inset 0 ${size / 40}px ${size / 16}px rgb(43 34 51 / 0.18)`,
         }}
       />
       {flame ? (

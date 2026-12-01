@@ -37,7 +37,7 @@ function useApplySettings() {
     const apply = () => {
       const dark = settings.theme === 'dark' || (settings.theme === 'system' && media.matches);
       root.dataset.theme = dark ? 'dark' : 'light';
-      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#1b1524' : '#f7f1e6'));
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#1b1524' : '#f3eff6'));
     };
     apply();
     media.addEventListener('change', apply);

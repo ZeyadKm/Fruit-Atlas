@@ -22,9 +22,12 @@ A critique with the open-source Impeccable design skill (v0.1.33, github.com/pba
 | Minor: touch targets under 44px, grey on gold in dark mode, 10px text, one-word last lines, toggles that renamed themselves, search showing undiscovered fruit in full colour, emoji and text glyphs as icons, missing chevrons on Me, off-token reset red, colour-only "in season", the suggested goal looking selected, celebration halos, eyebrow labels on celebrations | P2–P3 | All addressed: 44px targets; tinted text on gold; 11–12px floor; `text-wrap: pretty`/`balance`; constant toggle labels with `aria-pressed`; silhouettes in search; drawn icon set (`src/ui/icons.tsx`) and rarity shapes; chevrons; `danger` token; visible "in season now" with a leaf; dashed suggestion style; offset soft shadows; headings below the art instead of eyebrows; themed selection, caret and accent colour |
 | Copy jargon: "+10 base", "Pome", "tiers", "entries" | P2 | "+10 for the serving · +15 variety bonus", "Apples & pears", "medals", "fruit logs" |
 
+## Light background (decided 1 December)
+
+The cream ground (#f7f1e6) matched Impeccable's "cream palette" rule. Three alternatives went on the design canvas (Plum milk, Morning sky, Orchard leaf) and **Plum milk shipped**: bg #f3eff6, surface #fdfbfe, surface-2 #e9e2ef, line #dbd1e3, silhouettes #dad0e2 / #c8bcd3, plum-tinted shadows and grain, and a new app icon background. It ties the light theme to the dark theme's plum ink. The light primary red moved from #c63f24 to #b9381f so text links pass 4.5:1 on every light surface (axe caught 4.46:1 on the new ground). Dark mode is unchanged.
+
 ## Open
 
-- **Light background:** the cream ground (#f7f1e6) matches Impeccable's "cream palette" rule. Three alternatives (Plum milk, Morning sky, Orchard leaf) are on the design canvas; recommendation is Plum milk. No change until chosen.
 - Not done in this pass: scheduling vacation for future dates, a "same as yesterday" quick action, browsing by colour or region in the log sheet, trimming Today (8 sections) and Progress (9 sections), the welcome hero overlap, and the level bar updating a moment before the level-up plays.
 
 ## Verification

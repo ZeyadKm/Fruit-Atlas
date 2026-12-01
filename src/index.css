@@ -3,25 +3,25 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* ---------- Design tokens (light = warm paper, dark = plum ink) ---------- */
+/* ---------- Design tokens (light = plum milk, dark = plum ink: one family of colour) ---------- */
 :root {
   color-scheme: light;
-  --bg: #f7f1e6;
-  --surface: #fffaf2;
-  --surface-2: #f0e6d4;
+  --bg: #f3eff6;
+  --surface: #fdfbfe;
+  --surface-2: #e9e2ef;
   --ink: #2b2233;
   --ink-2: #6a5e72;
-  --line: #e2d5bf;
-  --primary: #c63f24;
+  --line: #dbd1e3;
+  --primary: #b9381f;
   --primary-ink: #ffffff;
   --primary-soft: #fbe1d8;
   --leaf: #23663c;
   --leaf-soft: #dcefdf;
   --gold: #8a5a00;
   --gold-soft: #fbedc9;
-  --silhouette: #d9ccb6;
-  --silhouette-2: #cbbca3;
-  --shadow: 0 1px 2px rgb(60 40 20 / 0.06), 0 6px 18px rgb(60 40 20 / 0.08);
+  --silhouette: #dad0e2;
+  --silhouette-2: #c8bcd3;
+  --shadow: 0 1px 2px rgb(43 34 51 / 0.06), 0 6px 18px rgb(43 34 51 / 0.09);
   --rar-common: #6f655c;
   --rar-uncommon: #2a7a45;
   --rar-rare: #2a64b0;
@@ -103,14 +103,14 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Subtle paper grain on the page background. */
+/* A faint dot grain on the page background, so the ground reads as a surface. */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   opacity: 0.35;
-  background-image: radial-gradient(rgb(120 90 50 / 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(90 70 120 / 0.06) 1px, transparent 1px);
   background-size: 6px 6px;
   z-index: 0;
 }
