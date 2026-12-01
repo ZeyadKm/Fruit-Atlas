@@ -40,6 +40,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // The link-preview image is for chat apps, not the offline app.
+        globIgnores: ['**/og-image.png'],
         navigateFallback: `${base}index.html`,
       },
     }),
