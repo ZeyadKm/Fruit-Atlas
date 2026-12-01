@@ -5,15 +5,12 @@ import { fruitNumber, type FruitData } from '../catalog';
 interface Props {
   fruit: FruitData;
   discovered: boolean;
-  /** Show the name even if undiscovered (the user searched for it). */
-  named?: boolean;
   avoided?: boolean;
   onClick?: () => void;
 }
 
 /** Collectible card: full art when discovered, a silhouette with hints when not. */
-export function FruitCard({ fruit, discovered, named = false, avoided = false, onClick }: Props) {
-  const showName = discovered || named;
+export function FruitCard({ fruit, discovered, avoided = false, onClick }: Props) {
   const rare = discovered && !fruit.custom && fruit.rarity !== 'common';
   const frame = rare ? `var(--rar-${fruit.rarity})` : 'var(--line)';
   const number = fruitNumber(fruit.id);
@@ -38,15 +35,12 @@ export function FruitCard({ fruit, discovered, named = false, avoided = false, o
         <FruitArt art={fruit.art} silhouette={!discovered} />
       </div>
       {/* Accessible name = visible text plus screen-reader-only context, in reading order. */}
-      {showName ? (
-        <p className="mt-1 w-full truncate font-display text-[13px] leading-tight font-semibold">
-          {fruit.name}
-          <span className="sr-only">({discovered ? `${fruit.custom ? 'custom fruit' : fruit.rarity}, discovered` : 'not discovered yet'})</span>
-        </p>
-      ) : (
-        // Undiscovered: the hint is the title, so every silhouette says something.
-        <p className="mt-1 w-full truncate font-display text-[13px] leading-tight font-semibold text-ink-2">
-          <span className="sr-only">Undiscovered fruit, </span>
+      <p className={`mt-1 w-full truncate font-display text-[13px] leading-tight font-semibold ${discovered ? '' : 'text-ink-2'}`}>
+        {fruit.name}
+        <span className="sr-only">({discovered ? `${fruit.custom ? 'custom fruit' : fruit.rarity}, discovered` : 'not discovered yet'})</span>
+      </p>
+      {!discovered && !avoided && (
+        <p className="w-full truncate text-xs leading-tight text-ink-2">
           {COLOR_LABELS[fruit.colorFamily]} · {REGION_SHORT[fruit.region]}
         </p>
       )}

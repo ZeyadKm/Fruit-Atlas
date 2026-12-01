@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { FruitArt } from '../../art/FruitArt';
 import { fruitNumber, getFruit, seasonsFor } from '../../catalog';
 import { COLOR_LABELS, GROUP_LABELS, REGION_LABELS } from '../../catalog/types';
@@ -12,12 +12,12 @@ import { useLogSheet } from '../../state/ui';
 import { BackIcon, CheckIcon, LeafIcon, PlusIcon, StarIcon } from '../../ui/icons';
 import { RarityChip } from '../../ui/RarityChip';
 import { formatServings } from '../log/LogSheet';
+import { NutritionPanel } from './NutritionPanel';
 
 const SEASON_LABEL: Record<string, string> = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter', 'year-round': 'Year-round' };
 
 export function FruitDetail() {
   const { fruitId = '' } = useParams();
-  const [params] = useSearchParams();
   const navigate = useNavigate();
   const logs = useLogs();
   const profile = useProfile();
@@ -38,7 +38,6 @@ export function FruitDetail() {
   }
 
   const discovered = fruit.custom ? stats.timesEaten > 0 : discoveredIds(logs).has(fruit.id);
-  const named = discovered || params.get('seen') === '1';
   const avoided = profile.avoid?.includes(fruit.id) ?? false;
   const pinned = profile.tryNext?.includes(fruit.id) ?? false;
   const seasons = seasonsFor(fruit, profile.hemisphere).map((s) => SEASON_LABEL[s]).join(', ');
@@ -76,11 +75,11 @@ export function FruitDetail() {
           style={{ backgroundColor: discovered ? `color-mix(in srgb, ${fruit.art.body} 15%, var(--surface))` : 'var(--surface-2)' }}
         >
           <div className={`w-40 ${discovered ? '' : 'shimmer'}`}>
-            <FruitArt art={fruit.art} silhouette={!discovered} title={named ? fruit.name : 'Undiscovered fruit'} />
+            <FruitArt art={fruit.art} silhouette={!discovered} title={discovered ? fruit.name : `${fruit.name}, not discovered yet`} />
           </div>
         </div>
-        <h1 className="mt-3 text-center font-display text-3xl leading-tight font-semibold">{named ? fruit.name : '???'}</h1>
-        {named && aliases.length > 0 && <p className="text-center text-sm text-ink-2">Also called {aliases.join(', ')}</p>}
+        <h1 className="mt-3 text-center font-display text-3xl leading-tight font-semibold">{fruit.name}</h1>
+        {aliases.length > 0 && <p className="text-center text-sm text-ink-2">Also called {aliases.join(', ')}</p>}
         {hasStats && (
           <dl className="mt-3 grid grid-cols-3 border-t border-line pt-3 text-center" aria-label={`You and ${fruit.name}`}>
             <Stat value={stats.timesEaten} label={stats.timesEaten === 1 ? 'time logged' : 'times logged'} />
@@ -110,7 +109,7 @@ export function FruitDetail() {
       {hasStats && stats.latestNote && <blockquote className="mt-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm">“{stats.latestNote}”</blockquote>}
 
       {!fruit.custom && (
-        <ul className="mt-4 flex flex-wrap gap-2" aria-label={`About ${named ? fruit.name : 'this fruit'}`}>
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label={`About ${fruit.name}`}>
           <li className={chip}>
             <span aria-hidden className="size-2.5 rounded-full" style={{ background: fruit.art.body }} />
             <span className="sr-only">Colour: </span>
@@ -135,7 +134,7 @@ export function FruitDetail() {
       )}
 
       <button type="button" onClick={() => openNew(fruit.id)} className="mt-4 min-h-14 w-full rounded-2xl bg-primary font-display text-lg font-semibold text-primary-ink shadow-card">
-        {discovered ? `Log ${fruit.name}` : named ? `I ate ${fruit.name}!` : 'I found it! Log this fruit'}
+        {discovered ? `Log ${fruit.name}` : `I ate ${fruit.name}! Log it`}
       </button>
 
       {fruit.facts.length > 0 && (
@@ -143,36 +142,17 @@ export function FruitDetail() {
           <h2 id="facts" className="mb-2 font-display text-lg font-semibold">
             Fun facts
           </h2>
-          {discovered ? (
-            <ul className="space-y-2">
-              {fruit.facts.map((f) => (
-                <li key={f} className="rounded-2xl border border-line bg-surface px-4 py-3">
-                  {f}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rounded-2xl border-2 border-dashed border-line px-4 py-4 text-ink-2">
-              Discover this fruit to unlock {fruit.facts.length} fun facts.
-            </p>
-          )}
+          <ul className="space-y-2">
+            {fruit.facts.map((f) => (
+              <li key={f} className="rounded-2xl border border-line bg-surface px-4 py-3 leading-relaxed">
+                {f}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      {discovered && fruit.nutrition.length > 0 && (
-        <section className="mt-5" aria-labelledby="nutrition">
-          <h2 id="nutrition" className="mb-2 font-display text-lg font-semibold">
-            Good source of
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {fruit.nutrition.map((n) => (
-              <span key={n} className="rounded-full bg-leaf-soft px-3 py-1.5 text-sm font-semibold text-leaf">
-                {n}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
+      {!fruit.custom && <NutritionPanel fruit={fruit} />}
 
       <div className="mt-6 space-y-2">
         {!discovered && !fruit.custom && (

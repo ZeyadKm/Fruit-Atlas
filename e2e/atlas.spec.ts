@@ -19,16 +19,20 @@ test('filter the Atlas by family, see per-category progress, and keep it after r
   await expect(page.getByRole('button', { name: /^Banana/ })).toBeVisible();
 });
 
-test('fruit detail shows facts once discovered and hides them before', async ({ page }) => {
+test('every fruit page shows its name, fun facts and nutrition, discovered or not', async ({ page }) => {
   await onboard(page, ['Mango']);
   await page.goto('/atlas/mango');
   await expect(page.getByRole('heading', { name: 'Mango', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Fun facts' })).toBeVisible();
-  await expect(page.getByText(/Discover this fruit to unlock/)).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Nutrition' })).toBeVisible();
+  await expect(page.getByText('per 100 g, raw')).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'Vitamin C' })).toBeVisible();
 
   await page.goto('/atlas/durian');
-  await expect(page.getByRole('heading', { name: '???', level: 1 })).toBeVisible();
-  await expect(page.getByText(/Discover this fruit to unlock \d fun facts/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Durian', level: 1 })).toBeVisible();
+  await expect(page.getByText('Not discovered yet')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Fun facts' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Nutrition' })).toBeVisible();
   await page.getByRole('button', { name: 'Try Next list', pressed: false }).click();
   await expect(page.getByRole('button', { name: 'Try Next list', pressed: true })).toBeVisible();
 });

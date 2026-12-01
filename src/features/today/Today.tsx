@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { FruitArt } from '../../art/FruitArt';
 import { CATALOG, getFruit } from '../../catalog';
-import { COLOR_LABELS, REGION_LABELS } from '../../catalog/types';
 import { FORM_LABELS } from '../../db/db';
 import { setDailyGoal } from '../../db/logs';
 import { isoWeekKey, shiftDay, tryNext, weeklyRecap, type WeeklyRecap } from '../../engine';
@@ -234,11 +233,11 @@ export function Today() {
           <ul className="grid grid-cols-4 gap-2">
             {view.waiting.map((f) => (
               <li key={f.id}>
-                <Link to={`/atlas/${f.id}`} className="block rounded-2xl bg-surface p-1.5 text-center" aria-label={`Undiscovered: ${COLOR_LABELS[f.colorFamily]} fruit from ${REGION_LABELS[f.region]}`}>
+                <Link to={`/atlas/${f.id}`} className="block rounded-2xl bg-surface p-1.5 text-center" aria-label={`${f.name}, not discovered yet`}>
                   <div className="shimmer">
                     <FruitArt art={f.art} silhouette />
                   </div>
-                  <p className="truncate text-[11px] text-ink-2">{COLOR_LABELS[f.colorFamily]}</p>
+                  <p className="truncate text-xs text-ink-2">{f.name}</p>
                 </Link>
               </li>
             ))}
@@ -322,7 +321,7 @@ export function TryNextCard({ fruitId, reasons }: { fruitId: string; reasons: st
   const f = getFruit(fruitId);
   if (!f) return null;
   return (
-    <Link to={`/atlas/${f.id}?seen=1`} className="flex items-center gap-3 rounded-3xl border border-line bg-surface p-3 shadow-card active:scale-[0.99]">
+    <Link to={`/atlas/${f.id}`} className="flex items-center gap-3 rounded-3xl border border-line bg-surface p-3 shadow-card active:scale-[0.99]">
       <div className="size-16 shrink-0">
         <FruitArt art={f.art} silhouette />
       </div>

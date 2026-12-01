@@ -111,7 +111,7 @@ test('Atlas separates collected cards from ones still to discover', async ({ pag
   await page.getByRole('tab', { name: 'Collected' }).click();
   await expect(page.getByRole('button', { name: /, discovered\)$/ })).toHaveCount(2);
   await page.getByRole('tab', { name: 'To discover' }).click();
-  await expect(page.getByRole('button', { name: /^Undiscovered fruit/ }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /\(not discovered yet\)/ }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: /, discovered\)$/ })).toHaveCount(0);
 });
 

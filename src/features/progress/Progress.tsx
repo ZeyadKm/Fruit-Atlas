@@ -168,7 +168,7 @@ export function Progress() {
                   const known = state.discoveredSet.has(f.id);
                   return (
                     <li key={f.id}>
-                      <Link to={`/atlas/${f.id}?seen=1`} className="flex items-center gap-1 rounded-full bg-surface py-0.5 pr-2.5 pl-1 text-sm font-semibold">
+                      <Link to={`/atlas/${f.id}`} className="flex items-center gap-1 rounded-full bg-surface py-0.5 pr-2.5 pl-1 text-sm font-semibold">
                         <span className="size-6">
                           <FruitArt art={f.art} silhouette={!known} />
                         </span>

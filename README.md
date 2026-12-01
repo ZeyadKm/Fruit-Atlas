@@ -65,6 +65,10 @@ e2e/           Playwright tests
 
 `src/sync/` keeps each signed-in viewer's Atlas in their private `data/users/<id>/` space: one profile document plus one document per month of logs, merged newest-edit-wins with deletion markers. The installable version stays fully on-device.
 
+## Data sources
+
+- Nutrition per 100 g (`src/catalog/nutrition.data.ts`) comes from [USDA FoodData Central](https://fdc.nal.usda.gov/) (SR Legacy and Foundation Foods, public domain) and the [Australian Food Composition Database](https://www.foodstandards.gov.au/science-data/food-composition-databases) (Food Standards Australia New Zealand). Each fruit records the exact database entry it uses; fruits without a raw-fruit entry show no numbers rather than estimates. "% of a day" uses US FDA adult Daily Values.
+
 ## Product docs
 
 Start with `.planning/PROJECT.md`, then `.planning/PRD.md`, `.planning/EPICS.md` and `.planning/ROADMAP.md`. Each phase's decisions and verification are in `.planning/phases/`. Game rules are tuned in `src/engine/economy.ts`.

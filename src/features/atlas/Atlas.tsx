@@ -241,7 +241,7 @@ export function Atlas() {
         <ul className="mt-2 grid grid-cols-3 gap-2.5 pb-4 sm:grid-cols-4" aria-label="Fruits in your Atlas">
           {fruits.map((f) => (
             <li key={f.id}>
-              <FruitCard fruit={f} discovered={discovered.has(f.id)} named={!!searchHits} avoided={avoid.has(f.id)} onClick={() => navigate(`/atlas/${f.id}${searchHits ? '?seen=1' : ''}`)} />
+              <FruitCard fruit={f} discovered={discovered.has(f.id)} avoided={avoid.has(f.id)} onClick={() => navigate(`/atlas/${f.id}`)} />
             </li>
           ))}
         </ul>
